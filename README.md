@@ -1,0 +1,2 @@
+# Black Charlotte
+Open index.html with the adjacent files. The atlas contains a curated sample. Directory search covers the full OCR of five citywide DigitalNC scans. Search loads one edition at a time. OCR, spellings, and site placements require review. No identities or ownership are inferred from racial designations. Sources link from each record. The five newspaper pages are a reading list, not a full newspaper index.
