@@ -4,22 +4,41 @@ function add(p,t,s,fn){const a=document.createElement(t);a.textContent=s;p.appen
 function link(p,t,u){const a=add(p,'a',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
 const map=L.map('map',{scrollWheelZoom:false}),pins=L.layerGroup().addTo(map)
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map)
-const all=sites.flatMap(s=>s.records.map(([name,type,note,page,y=1940])=>({s,name,type,note,page,y})))
-for(const y of [...Object.keys(editions),2007])add($('yr'),'option',y==2007?'2007 · Post':label(y)).value=y
+const all=sites.flatMap(s=>s.records.map(([name,type,note,page,y=1940,source])=>({s,name,type,note,page,y,source})))
+for(const y of [...new Set(all.map(a=>a.y))].sort())add($('yr'),'option',y==2007?'2007 · Post':label(y)).value=y
 for(const k of [...new Set(all.map(a=>a.type))].sort())add($('kind'),'option',k)
 function card(p,a){
  const box=add(p,'article','')
  add(box,'small',label(a.y)+'  /  '+a.type)
  add(box,'h3',a.name);add(box,'p',a.note)
+ if(a.source){
+ if(a.source.owned)add(box,'small','Documented Black ownership · ')
+ link(box,a.source.label+' ↗',a.source.url);return
+ }
  link(box,a.y===2007?'The Charlotte Post · Oct 11, p. 2A ↗':'Directory · PDF p. '+a.page+' ↗',a.y===2007?post('2007-10-11',2):editions[a.y][1]+'#page='+a.page)
 }
 function openSite(s,rows=all.filter(a=>a.s===s),home=''){
+ if(s.west)rows=rows.slice().sort((a,b)=>a.y-b.y)
+ 
  $('browse').hidden=true;F.hidden=false;F.replaceChildren()
  add(F,'button','← Back to all locations',render)
  add(F,'small',s.area);add(F,'h2',s.address)
- if(s.xy)map.setView(s.xy,16,{animate:false})
+ if(s.xy)map.setView(s.xy,16,{animate:false});else map.fitBounds(sites.filter(t=>t.xy).map(t=>t.xy),{animate:false})
  if(s.source)link(F,'Building history and coordinates ↗','https://en.wikipedia.org/wiki/'+s.source)
  else add(F,'p',s.ref||'Historical address · no pin assigned')
+ if(s.west){
+ const full=all.filter(a=>a.s===s)
+ const numbers=[...new Set(full.map(a=>a.note.match(/^(\d+) Beatties Ford Road/)?.[1]).filter(Boolean))]
+ if(numbers.length){
+ const picker=add(F,'select','');picker.setAttribute('aria-label','Compare street number across years')
+ add(picker,'option','Compare an address across years').value=''
+ for(const n of numbers.sort())add(picker,'option',n+' Beatties Ford Road').value=n
+ picker.value=home
+ picker.onchange=()=>openSite(s,full.filter(a=>!picker.value||a.note.startsWith(picker.value+' ')),picker.value)
+ }
+ if(rows.length<full.length)add(F,'button','Show all years at this location',()=>openSite(s))
+ if(s===wc||s===senior)add(F,'button','Trace the school’s move →',()=>openSite(s===wc?senior:wc))
+ }
  if(s===alex&&!home){
  for(const num of new Set(rows.map(a=>a.note.split(' ')[0]))){
  const match=all.filter(a=>a.s===s&&a.note.startsWith(num+' '))
@@ -31,18 +50,29 @@ function openSite(s,rows=all.filter(a=>a.s===s),home=''){
  }
  F.parentElement.scrollTop=0
 }
+let area='west'
+const controls=[...document.querySelectorAll('[data-area]')]
+for(const b of controls)b.onclick=()=>{area=b.dataset.area;$('q').value=$('kind').value=$('yr').value='';$('owned').checked=false;render()}
+$('owned').onchange=render
 function render(){
+ controls.forEach(b=>{b.classList.toggle('on',b.dataset.area===area);b.setAttribute('aria-pressed',b.dataset.area===area)})
+ let total=0
+ 
  $('browse').hidden=false;F.hidden=true;pins.clearLayers();$('list').replaceChildren()
  const pts=[],q=$('q').value.trim().toLowerCase()
  sites.forEach((s,i)=>{
- const rows=all.filter(a=>a.s===s&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
- if(!rows.length)return
+ if(area==='west'&&!s.west&&s!==sites[2]&&s!==oak)return
+ if(area==='park'&&!s.area.includes('University Park'))return
+ if(area==='ford'&&!/Beatt.*Ford/.test(s.address)&&s!==church)return
+ const rows=all.filter(a=>a.s===s&&(!$('owned').checked||a.source?.owned)&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
+ if(!rows.length)return;total+=rows.length
  const go=()=>openSite(s,rows)
  const b=add($('list'),'button',(s.xy?i+1+' · ':'Unplaced · ')+s.address,go)
  add(b,'span',s.area+' · '+rows.length+' entries · '+rows[0].name)
  if(s.xy){pts.push(s.xy);L.marker(s.xy,{title:s.address,icon:L.divIcon({className:'pin',html:String(i+1),iconSize:[35,35]})}).addTo(pins).on('click',go)}
  })
- if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:16,animate:false})
+ $('total').textContent=total+' entries · '+pts.length+' mapped groups. '+(area==='park'?'University Park developed in the late 1950s. ':'')+'Years show directory listings or documented events, not continuous occupancy. Select a group to compare addresses.'
+ if(!pts.length)map.setView([35.24,-80.854],12,{animate:false});else map.fitBounds(pts,{padding:[30,30],maxZoom:17,animate:false})
  if(!$('list').children.length)add($('list'),'p','No curated match. Try Directory search for the full volumes.')
 }
 $('q').oninput=$('yr').onchange=$('kind').onchange=render
@@ -81,13 +111,14 @@ function register(){
  const rows=all.filter(a=>a.s===s&&a.type!=='Residents'&&[a.type,a.name,s.address,a.note].join(' ').toLowerCase().includes(input.value.toLowerCase()))
  if(!rows.length)continue
  const box=add(list,'details','');add(box,'summary',s.address+' · '+rows.length+' records')
- add(box,'button','See in atlas',()=>{tab(0);openSite(s)})
+ add(box,'button','See in atlas',()=>{area='';$('owned').checked=false;tab(0);openSite(s)})
  rows.sort((a,b)=>a.y-b.y).forEach(a=>card(box,a))
  }})()
 }
 function press(){
  add(R,'h2','The Charlotte Post')
- add(R,'p','Five selected newspaper pages. The October 2007 account traces a barbershop across two addresses during urban renewal.')
+ add(R,'p','Selected newspaper reports and scans. The October 2007 account traces a barbershop across two addresses during urban renewal.')
+ for(const a of all.filter(a=>a.source?.label.includes('Charlotte Post')))card(R,a)
  for(const [d,p] of [['1974-01-24',1],['1977-06-23',7],['1978-08-24',1],['1978-09-28',12],['2007-10-11',2]])link(add(R,'article',''),d+' · scan '+p+' ↗',post(d,p))
  link(add(R,'p',''),'Browse the newspaper archive ↗','https://newspapers.digitalnc.org/lccn/sn88063138/')
 }
@@ -108,4 +139,4 @@ function tab(i){
  if(!i){map.invalidateSize();$('q').value=$('kind').value=$('yr').value='';render()}
  else [null,archive,register,press,renewal][i]()
 }
-nav.forEach((b,i)=>b.onclick=()=>tab(i));tab(0)
+nav.forEach((b,i)=>b.onclick=()=>tab(i));const start=new URLSearchParams(location.search).get('area');if(controls.some(b=>b.dataset.area===start))area=start;tab(0)
