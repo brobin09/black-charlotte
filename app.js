@@ -14,6 +14,7 @@ function card(p,a){
  if(a.source){
  if(a.name==='Band’s Beauty College')link(add(box,'p',''),'Carson Beckwith · UNC Charlotte oral history ↗','https://goldmine.charlotte.edu/record/26463/files/uncc_260.pdf')
  if(a.source.owned)add(box,'small','Documented Black ownership · ')
+ if(a.source.extra)link(add(box,'p',''),a.source.extra[0]+' ↗',a.source.extra[1])
  link(box,a.source.label+' ↗',a.source.url);return
  }
  link(box,a.y===2007?'The Charlotte Post · Oct 11, p. 2A ↗':'Directory · PDF p. '+a.page+' ↗',a.y===2007?post('2007-10-11',2):editions[a.y][1]+'#page='+a.page)
@@ -68,21 +69,44 @@ function render(){
  let total=0
  
  $('browse').hidden=false;F.hidden=true;pins.clearLayers();$('list').replaceChildren()
- const pts=[],q=$('q').value.trim().toLowerCase()
+ const groups=[],pts=[],q=$('q').value.trim().toLowerCase()
  sites.forEach((s,i)=>{
  if(area==='mc'&&s.area!=='McCrorey Heights')return
  if(area==='west'&&!s.west&&s!==sites[2]&&s!==oak)return
  if(area==='park'&&!s.area.includes('University Park'))return
  if(area==='ford'&&!/Beatt.*Ford/.test(s.address)&&s!==church)return
- const rows=all.filter(a=>a.s===s&&(area!=='homes'||(a.type==='Residents'&&a.y>=1950&&a.y<1990))&&(!$('owned').checked||a.source?.owned)&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
+ const rows=all.filter(a=>a.s===s&&(area!=='post'||a.source?.issue)&&(area!=='homes'||(a.type==='Residents'&&a.y>=1950&&a.y<1990))&&(!$('owned').checked||a.source?.owned)&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
  if(!rows.length)return;total+=rows.length
  const go=()=>openSite(s,rows)
  const b=add($('list'),'button',(s.xy?i+1+' · ':'Unplaced · ')+s.address,go)
  add(b,'span',s.area+' · '+rows.length+' entries · '+rows[0].name)
- if(s.xy){pts.push(s.xy);L.marker(s.xy,{title:s.address,icon:L.divIcon({className:'pin',html:String(i+1),iconSize:[35,35]})}).addTo(pins).on('click',go)}
+ if(s.xy){pts.push(s.xy);groups.push({s,i,go})}
  })
- $('total').textContent=total+' entries · '+pts.length+' mapped groups. '+(area==='park'?'University Park developed in the late 1950s. ':'')+'Years show directory listings or documented events, not continuous occupancy. Select a group to compare addresses.'
+ $('total').textContent=total+' entries · '+pts.length+' mapped groups. '+(area==='park'?'University Park developed in the late 1950s. ':'')+'Years show directory listings or documented events, not continuous occupancy. Select a + marker to choose nearby addresses.'
  if(!pts.length)map.setView([35.24,-80.854],12,{animate:false});else map.fitBounds(pts,{padding:[30,30],maxZoom:17,animate:false})
+ map.closePopup()
+ const draw=()=>{
+  pins.clearLayers()
+  const clusters=[]
+  for(const group of groups){
+   const xy=map.latLngToLayerPoint(group.s.xy)
+   let bucket=clusters.find(c=>c.xy.distanceTo(xy)<37)
+   if(!bucket){bucket={xy,items:[]};clusters.push(bucket)}
+   bucket.items.push(group)
+  }
+  for(const {items} of clusters){
+   const first=items[0]
+   L.marker(first.s.xy,{title:items.map(g=>g.s.address).join(' / '),icon:L.divIcon({className:'pin',html:items.length>1?'+'+items.length:String(first.i+1),iconSize:[35,35]})}).addTo(pins).on('click',()=>{
+    if(items.length===1)return first.go()
+    const div=document.createElement('div')
+    for(const g of items)add(div,'button',(g.i+1)+' · '+g.s.address,()=>{map.closePopup();g.go()})
+    div.style.cssText='max-height:26vh;overflow:auto'
+    L.popup().setLatLng(first.s.xy).setContent(div).openOn(map)
+   })
+  }
+ }
+ if(render.draw)map.off('zoomend',render.draw)
+ render.draw=draw;draw();map.on('zoomend',draw)
  if(!$('list').children.length)add($('list'),'p','No curated match. Try Directory search for the full volumes.')
 }
 $('q').oninput=$('yr').onchange=$('kind').onchange=render
@@ -131,11 +155,26 @@ function register(){
 function press(){
  add(R,'h2','The Charlotte Post')
  add(R,'p','Selected newspaper reports and scans. The October 2007 account traces a barbershop across two addresses during urban renewal.')
- for(const a of all.filter(a=>a.source?.label.includes('Charlotte Post')))card(R,a)
- for(const [d,p] of [['1974-01-24',1],['1977-06-23',7],['1978-08-24',1],['1978-09-28',12],['2007-10-11',2]])link(add(R,'article',''),d+' · scan '+p+' ↗',post(d,p))
+ const input=add(R,'input','');input.type='search';input.placeholder='Search names, streets and newspaper years';input.setAttribute('aria-label',input.placeholder)
+ const hits=add(R,'div','')
+ ;(input.oninput=()=>{
+ hits.replaceChildren()
+ for(const a of all.filter(a=>a.source?.label.includes('Charlotte Post')&&[a.name,a.note,a.s.address,a.y,a.s.area].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())).sort((a,b)=>a.y-b.y)){
+ card(hits,a)
+ add(hits.lastChild,'button','View on map',()=>{area='';tab(0);openSite(a.s,[a])})
+ }
+ if(!hits.children.length)add(hits,'p','No matches in the selected reports.')
+ })()
+ const scans=add(R,'details','');add(scans,'summary','Additional newspaper scans');for(const [d,p] of [['1974-01-24',1],['1977-06-23',7],['1978-08-24',1],['1978-09-28',12],['2007-10-11',2]])link(add(scans,'p',''),d+' · scan '+p+' ↗',post(d,p))
  link(add(R,'p',''),'Browse the newspaper archive ↗','https://newspapers.digitalnc.org/lccn/sn88063138/')
 }
 function renewal(){
+ add(R,'small','MCCROREY HEIGHTS · BROOKSHIRE FREEWAY')
+ add(R,'h2','One family, two moves')
+ add(R,'p','The Hughes family moved to Woodvalley Drive. A moving contractor took their former Van Buren house to Madison Avenue. Follow the two paths through the records below.')
+ for(const a of all.filter(a=>a.source?.url===hughes).sort((a,b)=>a.y-b.y)){
+ card(R,a);add(R.lastChild,'button','View street reference',()=>{area='';tab(0);openSite(a.s,[a])})
+ }
  add(R,'small','BROOKLYN AND GREENVILLE')
  add(R,'h2','What changed on the block?')
  add(R,'p','At 312 South Alexander, the directories name Georgia Hunt in 1939, Clement T. Aiken in 1940 and Jas Wright in 1945–46. These listings precede urban renewal. They cannot tell us why a household left.')
