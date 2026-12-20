@@ -12,6 +12,7 @@ function card(p,a){
  add(box,'small',label(a.y)+'  /  '+a.type)
  add(box,'h3',a.name);add(box,'p',a.note)
  if(a.source){
+ if(a.name==='Band’s Beauty College')link(add(box,'p',''),'Carson Beckwith · UNC Charlotte oral history ↗','https://goldmine.charlotte.edu/record/26463/files/uncc_260.pdf')
  if(a.source.owned)add(box,'small','Documented Black ownership · ')
  link(box,a.source.label+' ↗',a.source.url);return
  }
@@ -28,6 +29,14 @@ function openSite(s,rows=all.filter(a=>a.s===s),home=''){
  else add(F,'p',s.ref||'Historical address · no pin assigned')
  if(s.west){
  const full=all.filter(a=>a.s===s)
+ if(s.area==='McCrorey Heights'||s===seniorHomes){
+ const addresses=[...new Set(full.map(a=>a.note.split(' · ')[0]).filter(x=>/^\d+ /.test(x)))]
+ const pick=add(F,'select','');pick.setAttribute('aria-label','Compare a home across years')
+ add(pick,'option','Choose a home · all years').value=''
+ for(const addr of addresses.sort())add(pick,'option',addr)
+ pick.value=home
+ pick.onchange=()=>openSite(s,full.filter(a=>!pick.value||a.note.split(' · ')[0]===pick.value),pick.value)
+ }
  const numbers=[...new Set(full.map(a=>a.note.match(/^(\d+) Beatties Ford Road/)?.[1]).filter(Boolean))]
  if(numbers.length){
  const picker=add(F,'select','');picker.setAttribute('aria-label','Compare street number across years')
@@ -45,7 +54,7 @@ function openSite(s,rows=all.filter(a=>a.s===s),home=''){
  add(F,'button',num+'  ·  '+match.map(a=>a.name).join('  /  '),()=>openSite(s,match,num))
  }
  }else{
- if(home)add(F,'button','← Compare another house',()=>openSite(s))
+ if(home&&s===alex)add(F,'button','← Compare another house',()=>openSite(s))
  for(const a of rows.slice().sort((a,b)=>a.y-b.y))card(F,a)
  }
  F.parentElement.scrollTop=0
@@ -61,10 +70,11 @@ function render(){
  $('browse').hidden=false;F.hidden=true;pins.clearLayers();$('list').replaceChildren()
  const pts=[],q=$('q').value.trim().toLowerCase()
  sites.forEach((s,i)=>{
+ if(area==='mc'&&s.area!=='McCrorey Heights')return
  if(area==='west'&&!s.west&&s!==sites[2]&&s!==oak)return
  if(area==='park'&&!s.area.includes('University Park'))return
  if(area==='ford'&&!/Beatt.*Ford/.test(s.address)&&s!==church)return
- const rows=all.filter(a=>a.s===s&&(!$('owned').checked||a.source?.owned)&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
+ const rows=all.filter(a=>a.s===s&&(area!=='homes'||(a.type==='Residents'&&a.y>=1950&&a.y<1990))&&(!$('owned').checked||a.source?.owned)&&(!$('yr').value||$('yr').value==a.y)&&(!$('kind').value||$('kind').value===a.type)&&[a.name,a.note,s.area,s.address].join(' ').toLowerCase().includes(q))
  if(!rows.length)return;total+=rows.length
  const go=()=>openSite(s,rows)
  const b=add($('list'),'button',(s.xy?i+1+' · ':'Unplaced · ')+s.address,go)
@@ -79,6 +89,9 @@ $('q').oninput=$('yr').onchange=$('kind').onchange=render
 function archive(){
  add(R,'small','FIVE EDITIONS   /   5,414 PDF PAGES')
  add(R,'h2','Search the city directories')
+ add(R,'p','Full-text coverage ends in 1945–46. Search the atlas for selected 1950s–1980s entries transcribed in published house histories.')
+ link(R,'UNC Charlotte · 1950–1974 directory holdings ↗','https://guides.library.charlotte.edu/c.php?g=1510434&p=11295415')
+ add(R,'button','Browse later households',()=>{tab(0);document.querySelector('[data-area="homes"]').click()})
  add(R,'p','Search every transcribed page, including listings outside the atlas. Try a surname or a street. The first search loads each edition in turn. Scans can merge columns or misread names. Check the linked page before drawing conclusions.')
  const form=add(R,'form',''),q=add(form,'input','');q.placeholder='Try Hercules, McCrorey or Brevard';q.required=true;q.type='search';q.setAttribute('aria-label','Search directories')
  const btn=add(form,'button','Search'),out=add(R,'div','')
