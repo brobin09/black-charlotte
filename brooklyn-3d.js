@@ -110,15 +110,17 @@ const STAGES=[
  ['Today',2026,'What stands here now: government buildings, towers, wider roads and the freeway. Grace A.M.E. Zion Church and the Mecklenburg Investment building still stand.']];
 let stage_=0,timer=null,today=null;
 function refresh(){const [,sy]=STAGES[stage_];let n=0;
- for(const h of houses){const listed=!year||h.h.r.some(r=>r[0]===year),gone=sy>=h.h.gone||sy>=1975;h.target=listed&&!gone?1:0;h.cleared=listed&&gone&&sy<2026;n+=h.target;if(h.target===h.up)draw(h)}
+ const span=(y,ys)=>!y||(y>=Math.min(...ys)&&y<=Math.max(...ys));
+ for(const h of houses){const listed=span(year,h.h.r.map(r=>r[0])),gone=sy>=h.h.gone||sy>=1975;h.target=listed&&!gone?1:0;h.cleared=listed&&gone&&sy<2026;n+=h.target;if(h.target===h.up)draw(h)}
  for(const i of insts){const d=i.i,known=!!d.fate,down=known&&d.end&&sy>=d.end;
-  const on=sy===0?(!year||!d.y.length||d.y.includes(year)):known&&!(sy===2026&&d.end);
+  const on=sy===0?!year||!!d.fate||span(year,d.y):known&&!(sy===2026&&d.end);const gap=sy===0&&year&&!d.y.includes(year);i.el.classList.toggle('gap',!!gap);
   i.o.visible=on;i.el.obj.visible=on;i.o.scale.y=down?.05:1;i.el.obj.position.y=down?14:i.top;i.el.classList.toggle('gone',!!down);
-  i.el.textContent=down?d.n+' · demolished '+d.end:sy&&known&&!d.end?d.n+' · still standing':d.n}
- $('#fates').innerHTML=insts.filter(i=>i.i.fate).sort((a,b)=>(a.i.end||9999)-(b.i.end||9999)).map(({i:d})=>`<li class="${d.end&&sy>=d.end?'down':''}"><b>${d.end||'Stands'}</b> ${esc(d.n)}. ${esc(d.fate)}.</li>`).join('')+(sy?'<li class="note">The other institutions are not shown after 1945: I found no record of when they closed or came down.</li>':'');
+  i.el.textContent=down?d.n+' · demolished '+d.end:sy&&known&&!d.end?d.n+' · still standing':gap?d.n+' · not read in '+year:d.n}
+ const YS=[1925,1930,1932,1939,1940,1945];
+ $('#fates').innerHTML=sy===0?'<li><table><tr><th>Institution</th>'+YS.map(y=>`<th class="${y===year?'on':''}">${y}</th>`).join('')+'</tr>'+insts.map(i=>i.i).sort((a,b)=>(a.y[0]||9999)-(b.y[0]||9999)||a.n.localeCompare(b.n)).map(d=>`<tr><td>${esc(d.n)}</td>`+YS.map(y=>`<td class="${y===year?'on':''}">${d.y.includes(y)?'●':d.fate||span(y,d.y)?'○':''}</td>`).join('')+'</tr>').join('')+'</table></li><li class="note">● listed in that directory. ○ open or between listings, but not read in that year’s scan. Blank: no listing before or after.</li>':insts.filter(i=>i.i.fate).sort((a,b)=>(a.i.end||9999)-(b.i.end||9999)).map(({i:d})=>`<li class="${d.end&&sy>=d.end?'down':''}"><b>${d.end||'Stands'}</b> ${esc(d.n)}. ${esc(d.fate)}.</li>`).join('')+'<li class="note">The other institutions are not shown after 1945: I found no record of when they closed or came down.</li>';
  for(const p of posts)p.visible=sy<1975;
  oldGrid.forEach(o=>{if(o.isMesh)o.visible=sy<2026;else o.obj.visible=sy<2026});ground.visible=sy<2026;if(today)today.visible=sy===2026;
- $('#story').textContent=STAGES[stage_][2];$('#count').textContent=sy===2026?'Today':n.toLocaleString()+(sy?' of the listed addresses still standing':' addresses'+(year?' listed in '+year:' listed, 1925–1945'));
+ $('#story').textContent=STAGES[stage_][2];const read=houses.filter(h=>h.target&&h.h.r.some(r=>r[0]===year)).length;$('#count').textContent=year&&!sy?n.toLocaleString()+' addresses · '+read.toLocaleString()+' read in '+year+(year===1930?' (business lists only)':''):sy===2026?'Today':n.toLocaleString()+(sy?' of the listed addresses still standing':' addresses'+(year?' listed in '+year:' listed, 1925–1945'));
  document.querySelectorAll('#stages button').forEach((b,i)=>b.setAttribute('aria-pressed',i===stage_))}
 function setStage(i){const was=stage_;stage_=i;const k=i===STAGES.length-1?1.7:was===STAGES.length-1?1/1.7:1;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);refresh()}
 function setYear(y){year=y;document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===y));refresh()}
