@@ -72,13 +72,13 @@ function draw(h){const u=h.up;dummy.position.set(h.x,0,h.z);dummy.rotation.set((
  dummy.rotation.set(0,h.rot,0);dummy.scale.setScalar(h.cleared?h.sc:0);dummy.updateMatrix();rubble.setMatrixAt(houses.indexOf(h),dummy.matrix);rubble.instanceMatrix.needsUpdate=true;
  const j=marks.indexOf(h);if(j>=0){dummy.position.y=14;dummy.scale.setScalar(u>.5?1:0);dummy.updateMatrix();dots.setMatrixAt(j,dummy.matrix);dots.instanceMatrix.needsUpdate=true}}
 // institutions stand out
-const taken=[];const navy=mat(0x002D56),gold=mat(0xFFB81C),white=mat(0xffffff),insts=D.inst.map(i=>{
+const taken=[];const navy=mat(0x002D56),gold=mat(0xFFB81C),white=mat(0xffffff),insts=[...D.inst].sort((a,b)=>!!b.fate-!!a.fate).map(i=>{
  const o=new THREE.Group();let [x,z]=xz(i.p);const along=[Math.cos(YAW),Math.sin(YAW)];for(let k=0;k<12&&taken.some(t=>Math.hypot(t[0]-x,t[1]-z)<42);k++){x+=along[0]*44;z+=along[1]*44}taken.push([x,z]);const church=i.t==='Churches',school=/School/.test(i.n),W=school?70:church?20:24,H=school?22:church?22:30,L=school?34:church?32:22;
  const b=new THREE.Mesh(new THREE.BoxGeometry(W,H,L),navy);b.position.y=H/2;const cap=new THREE.Mesh(new THREE.BoxGeometry(W+3,3,L+3),gold);cap.position.y=H+1.5;o.add(b,cap);
  for(let r=8;r<H-3;r+=8)for(let c=-W/2+5;c<=W/2-5;c+=7){const win=new THREE.Mesh(new THREE.BoxGeometry(3,4,.5),gold);win.position.set(c,r,L/2+.3);o.add(win)}
  if(church){const t=new THREE.Mesh(new THREE.BoxGeometry(9,38,9),white);t.position.set(-W/2,19,L/2-4);const sp=new THREE.Mesh(new THREE.ConeGeometry(7,20,4),gold);sp.position.set(-W/2,48,L/2-4);sp.rotation.y=Math.PI/4;o.add(t,sp)}
  o.position.set(x,0,z);o.rotation.y=-YAW;scene.add(o);
- const top=(church?64:H+14)+(taken.length%3)*17,el=label(i.n,'inst',[x,top,z]),item={o,i,el};o.traverse(m=>{if(m.isMesh){m.userData={inst:item};pick.push(m)}});el.onclick=()=>showInst(item);return item});
+ const top=(church?64:H+14)+(taken.length%3)*17,el=label(i.n,'inst',[x,top,z]),item={o,i,el,top};o.traverse(m=>{if(m.isMesh){m.userData={inst:item};pick.push(m)}});el.onclick=()=>showInst(item);return item});
 // photo posts for places without a house model
 const ball=new THREE.SphereGeometry(5,16,12),post=new THREE.CylinderGeometry(.6,.6,22),seen={},posts=[];
 D.photos.forEach(p=>{if(!p.p||houses.some(h=>h.h.a===p.addr))return;const k=p.p.join();if(seen[k]){seen[k].push(p);return}const list=seen[k]=[p],[x,z]=xz(p.p),o=new THREE.Group();
@@ -91,7 +91,7 @@ function open(html){panel.innerHTML='<button class="x" aria-label="Close">×</bu
 function showHouse({h,photos}){const rows=h.r.filter(r=>!year||r[0]===year).sort((a,b)=>a[0]-b[0]);
  open(`<h3>${esc(h.a)}</h3>${photos.map(fig).join('')}<h4>Listed here</h4><ul>${rows.map(r=>`<li><b>${r[0]}</b> ${esc(r[1])}${r[2]?' <span>'+esc(r[2])+'</span>':''}</li>`).join('')||'<li>No listing read for this year.</li>'}</ul><p class="small">From scanned city directories. Not checked line by line.</p>`)}
 function showInst({i}){const ph=D.photos.filter(p=>p.p&&near(p.p,i.p)<60).slice(0,4);
- open(`<h3>${esc(i.n)}</h3><p>${esc(i.t)} · ${esc(i.at)}</p><p>Listed ${i.y.join(', ')}</p><p><a href="${i.url||'institutions.html#'+i.id}">Open the file →</a></p>${ph.length?'<h4>Photographed nearby</h4>'+ph.map(fig).join(''):''}`)}
+ open(`<h3>${esc(i.n)}</h3><p>${esc(i.t)} · ${esc(i.at)}</p>${i.y.length?`<p>Listed ${i.y.join(', ')}</p>`:''}${i.fate?`<p><b>${esc(i.fate)}.</b></p>`:''}<p><a href="${i.url||'institutions.html#'+i.id}">Open the file →</a></p>${ph.length?'<h4>Photographed nearby</h4>'+ph.map(fig).join(''):''}`)}
 function fly(p){const [x,z]=xz(p);ctl.target.set(x,0,z);cam.position.set(x-Math.sin(YAW)*130,120,z+Math.cos(YAW)*130)}
 const ray=new THREE.Raycaster();let down;
 lab.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -101,17 +101,21 @@ lab.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-d
  if(u.list){const h=u.list[hit.instanceId];if(h.up>.5)showHouse(h)}else if(u.house)showHouse(u.house);else if(u.inst)showInst(u.inst);else open('<h3>'+esc(u.photo[0].t.replace(/ image \d+$/,''))+'</h3>'+u.photo.map(fig).join(''))});
 const STAGES=[
  ['Before',0,'Brooklyn as the directories listed it, 1925 to 1945. In 1960 the city’s urban renewal plan was approved.'],
- ['1961',1961,'The first Brooklyn house is demolished. Mayor Stan Brookshire strikes the first blow with a sledgehammer.'],
+ ['1961',1961,'The first Brooklyn house is demolished. Mayor Stan Brookshire strikes the first blow with a sledgehammer. In December the Brevard Street Library closes and is demolished.'],
  ['1963',1963,'Demolition speeds up. A photograph of the 300 block of South McDowell is marked “Demolished August 1963.”'],
- ['1965',1965,'Families, businesses and congregations are being pushed out block by block.'],
+ ['1965',1965,'Friendship Baptist Church is demolished (accounts give 1963 or 1965). Families and businesses are being pushed out.'],
  ['1967',1967,'Some houses still stand and are being photographed, on South Myers and East Hill among others.'],
- ['1970',1970,'Second Ward High School is mostly demolished. Its gymnasium survives.'],
+ ['1970',1970,'Second Ward High School is mostly demolished; its gymnasium survives. Friendship Baptist settles on Beatties Ford Road.'],
  ['1975',1975,'The land is cleared. In all, more than 1,000 families were displaced and about 1,400 buildings came down.'],
- ['Today',2026,'What stands here now: government buildings, towers, wider roads and the freeway.']];
+ ['Today',2026,'What stands here now: government buildings, towers, wider roads and the freeway. Grace A.M.E. Zion Church and the Mecklenburg Investment building still stand.']];
 let stage_=0,timer=null,today=null;
 function refresh(){const [,sy]=STAGES[stage_];let n=0;
  for(const h of houses){const listed=!year||h.h.r.some(r=>r[0]===year),gone=sy>=h.h.gone||sy>=1975;h.target=listed&&!gone?1:0;h.cleared=listed&&gone&&sy<2026;n+=h.target;if(h.target===h.up)draw(h)}
- for(const i of insts){const school=/Second Ward High/.test(i.i.n),end=school?1970:1961+hash(i.i.id)%9,on=(!year||i.i.y.includes(year))&&sy<end;i.o.visible=on;i.el.obj.visible=on}
+ for(const i of insts){const d=i.i,known=!!d.fate,down=known&&d.end&&sy>=d.end;
+  const on=sy===0?(!year||!d.y.length||d.y.includes(year)):known&&!(sy===2026&&d.end);
+  i.o.visible=on;i.el.obj.visible=on;i.o.scale.y=down?.05:1;i.el.obj.position.y=down?14:i.top;i.el.classList.toggle('gone',!!down);
+  i.el.textContent=down?d.n+' · demolished '+d.end:sy&&known&&!d.end?d.n+' · still standing':d.n}
+ $('#fates').innerHTML=insts.filter(i=>i.i.fate).sort((a,b)=>(a.i.end||9999)-(b.i.end||9999)).map(({i:d})=>`<li class="${d.end&&sy>=d.end?'down':''}"><b>${d.end||'Stands'}</b> ${esc(d.n)}. ${esc(d.fate)}.</li>`).join('')+(sy?'<li class="note">The other institutions are not shown after 1945: I found no record of when they closed or came down.</li>':'');
  for(const p of posts)p.visible=sy<1975;
  oldGrid.forEach(o=>{if(o.isMesh)o.visible=sy<2026;else o.obj.visible=sy<2026});ground.visible=sy<2026;if(today)today.visible=sy===2026;
  $('#story').textContent=STAGES[stage_][2];$('#count').textContent=sy===2026?'Today':n.toLocaleString()+(sy?' of the listed addresses still standing':' addresses'+(year?' listed in '+year:' listed, 1925–1945'));
