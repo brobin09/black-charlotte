@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Map · Black Charlotte</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script></head><body><main>
+<h1>Block <i>map</i></h1><div class="row"><select id="yr" aria-label="Year"></select><input type="range" id="sl" min="0" style="flex:1" aria-label="Directory year"><button id="play">Play</button></div><div class="row"><label class="small"><input type="checkbox" id="gb"> Green Book addresses</label></div><p id="sum" class="small"></p><div id="map"></div><div class="legend small" aria-label="Map legend"><span><i class="dot" style="--c:#FFB81C"></i>Block placed by address lookup</span><span><i class="dot size s1"></i><i class="dot size s2"></i><i class="dot size s3"></i>Bigger circle = more listings that year (1, 25, 100)</span><span><i class="sq"></i>Green Book address (any edition, whatever year is shown)</span></div><p class="warn">Blocks are placed with <b>today&#39;s</b> house numbers from the Census geocoder. Streets have been renumbered, renamed or removed, especially in Brooklyn (Second Ward), so a circle can be in the wrong place and many cleared blocks are missing. Unplaced listings are still in Search and Streets.</p><h2>Older maps</h2><p>See <a href="census.html">historical USGS sheets and the 1970 census</a>.</p><div id="list"></div>
+</main><script src="common.js"></script><script>
+
+const map=L.map("map").setView([35.232,-80.845],14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(map);
+const layer=L.layerGroup().addTo(map);let timer;
+let timer2;let year=1940;
+const green=L.layerGroup();let gbLoaded;
+async function greenbook(){
+ if(!$("#gb").checked){green.remove();return}
+ green.addTo(map);if(gbLoaded)return;gbLoaded=true;
+ const G=await (await fetch("greenbook.json")).json();
+ for(const p of G.places)if(p.ll)L.marker(p.ll,{icon:L.divIcon({className:"gbmark",iconSize:[18,18]}),title:p.addr,zIndexOffset:500}).bindPopup(`<b>${esc(p.addr)}</b><br>${p.names.map(esc).join(", ")}<br><a href="greenbook.html#${p.id}">Editions and directory names →</a>`).addTo(green);
+ map.fitBounds(G.places.filter(p=>p.ll).map(p=>p.ll),{padding:[30,30],animate:false})}
+$("#gb").onchange=greenbook;
+if(q.get("greenbook")){$("#gb").checked=true;greenbook()}
+Promise.all([meta,get("blocks.json")]).then(([m,B])=>{
+ $("#yr").innerHTML=m.years.map(y=>`<option>${y}</option>`).join("");$("#sl").max=m.years.length-1;
+ function draw(y){year=y;$("#yr").value=y;$("#sl").value=m.years.indexOf(y);layer.clearLayers();$("#list").innerHTML="";let n=0,b=0;
+  for(const x of B){const c=x.n[y];if(!c)continue;n+=c;b++;
+   L.circleMarker(x.ll,{radius:3+Math.sqrt(c),color:"#002D56",weight:2,fillColor:"#FFB81C",fillOpacity:.7}).bindTooltip(`${esc(x.label)}: ${c}`).on("click",()=>show(x,y)).addTo(layer)}
+  $("#sum").textContent=`${y}: ${n.toLocaleString()} listings on ${b} mapped blocks, of ${m.counts[y].toLocaleString()} listings in all. Select a circle.`}
+ async function show(x,y){const[d,name,h]=x.id.split("|");const data=await get(`year/${y}.json`);
+  const re=new RegExp("^(?:rear )?(\\d+)\\S*\\s+(?:\\(?rear\\)?\\s+)?(?:(n|s|e|w|north|south|east|west)\\.? )?"+name.split(" ")[0],"i");
+  const r=data.filter(a=>{const g=a[2].match(re);return g&&Math.floor(g[1]/100)==h&&(g[2]||"").charAt(0).toUpperCase()==d});
+  $("#list").innerHTML=`<h2>${esc(x.label)}, ${y}</h2>`+table(["Address","Name","Work or note","Directory"],r.sort((a,b)=>parseInt(a[2])-parseInt(b[2])).map(a=>[esc(a[2]),esc(a[0]),esc(a[1]),source(m,y,a[4])]));$("#list").scrollIntoView({behavior:"smooth"})}
+ draw(+q.get("year")&&m.years.includes(+q.get("year"))?+q.get("year"):m.years.includes(1940)?1940:m.years.at(-1));
+ $("#yr").onchange=e=>draw(+e.target.value);$("#sl").oninput=e=>draw(m.years[e.target.value]);
+ $("#play").onclick=()=>{if(timer){clearInterval(timer);timer=0;$("#play").textContent="Play";return}$("#play").textContent="Pause";timer=setInterval(()=>draw(m.years[(+$("#sl").value+1)%m.years.length]),900)};
+});
+</script></body></html>

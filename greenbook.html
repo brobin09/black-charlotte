@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Book · Black Charlotte</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>The <i>Green Book</i></h1>
+<p>Victor H. Green's travel guide told Black motorists where they could eat, sleep and get service. These are the Charlotte addresses in editions from 1938 to 1966–67, set beside what the city directories print at the same number.</p>
+<p class="small">The listings come from the data published by <a href="https://github.com/ffleming/greenbookatlas.org" target="_blank" rel="noopener">greenbookatlas.org</a>. Slips in an address are shown as they appear. A shared address does not by itself prove that two names are the same business or household. The directories used here end in 1945, so later listings may have nothing to match.</p>
+<p><a href="map.html?greenbook=1">See all of these on the block map →</a></p>
+<div id="places"></div>
+</main><script src="common.js"></script><script>
+const ed=y=>y.replace("-","–");
+Promise.all([meta,fetch("greenbook.json").then(r=>r.json())]).then(([M,G])=>{
+ $("#places").innerHTML=G.places.map(p=>{
+  const editions=[...new Set(p.listings.map(l=>l[0]))].map(ed).join(", ");
+  return `<section id="${p.id}"><h2>${esc(p.addr)}</h2><p class="small">Listed in ${editions}</p>${table(["Edition","Name as listed","Kind","Address as listed"],p.listings.map(l=>[ed(l[0]),esc(l[1]),esc(l[2]),esc(l[3])]))}${p.note?`<p class="small">${esc(p.note)}</p>`:""}
+  ${p.inst.length?`<p>Institution files at this address: ${p.inst.map(i=>`<a href="institutions.html#${i[0]}">${esc(i[1])}</a>`).join(" · ")}</p>`:""}
+  ${p.dir.length?`<details><summary>Names the city directories print at this number (${p.dir.length})</summary>${table(["Name, as scanned","Directory years"],p.dir.map(d=>[esc(d[0]),d[1].map(y=>source(M,y)).join(", ")]))}</details>`:`<p class="small">No directory line was matched to this address.</p>`}</section>`}).join("");
+ if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()});
+</script></body></html>

@@ -1,2 +1,9 @@
 # Black Charlotte
-Open index.html with the adjacent files. The atlas contains a curated sample. Directory search covers the full OCR of five citywide DigitalNC scans. Search loads one edition at a time. OCR, spellings, and site placements require review. No identities or ownership are inferred from racial designations. Sources link from each record. Selected Charlotte Post reports supplement the five directory volumes. West Charlotte is the default view. Use the area buttons to switch to the full city, Beatties Ford Road or University Park. Corridor markers are references based on Census TIGER/Line 2024 street geometry.
+
+**Live site:** https://brobin09.github.io/black-charlotte/
+
+> Draft built with AI and not checked by a historian. Check every name, address and count against the original page.
+
+Search, block map, street walks, institution files, Green Book addresses, Black press highlights, the earlier West End atlas, and census maps. Directory listings come from uncorrected OCR of Charlotte city directories (1925, 1930, 1932, 1939, 1940, 1945); only listings the directory marked were taken. 1930 covers the business directory and front lists only.
+
+Local preview: `python3 -m http.server` in this folder. Colors follow Johnson C. Smith University's navy and gold; not affiliated with the university.

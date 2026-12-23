@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Streets · Black Charlotte</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Street <i>walks</i></h1><div class="row"><select id="s" aria-label="Street"></select><select id="yr" aria-label="Year"></select></div><p class="small">Listings in house-number order. North, south, east and west sections of a street appear together, marked in the address. Street spellings come from the scan, so one street can appear under more than one name.</p><div id="out"></div>
+</main><script src="common.js"></script><script>
+
+Promise.all([meta,get("streets.json")]).then(([m,S])=>{
+ $("#s").innerHTML=S.map(([n,s,c])=>`<option value="${s}">${esc(n)} (${c.toLocaleString()})</option>`).join("");
+ $("#s").value=S.some(x=>x[1]==q.get("s"))?q.get("s"):(S.find(x=>x[1]=="mcdowell")||S[0])[1];let data=[];
+ function draw(){const y=+$("#yr").value;$("#out").innerHTML=table(["No.","Side of town","Name","Work or note","Directory"],data.filter(r=>r[2]==y).map(r=>[r[0],r[1],esc(r[3]),esc(r[4]),source(m,y)]))}
+ async function load(){data=await get(`street/${$("#s").value}.json`);const ys=[...new Set(data.map(r=>r[2]))].sort(),c={};data.forEach(r=>c[r[2]]=(c[r[2]]||0)+1);const prev=+$("#yr").value||+q.get("year");
+  $("#yr").innerHTML=ys.map(y=>`<option value="${y}">${y} (${c[y]})</option>`).join("");$("#yr").value=ys.includes(prev)?prev:ys.includes(1940)?1940:ys.at(-1);draw()}
+ $("#s").onchange=load;$("#yr").onchange=draw;load();
+});
+</script></body></html>

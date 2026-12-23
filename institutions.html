@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Institutions · Black Charlotte</title><link rel="stylesheet" href="style.css"><style>
+.reg,.head{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:7px 0;text-decoration:none;color:inherit}
+.head{font:13px system-ui;color:var(--mute);border-bottom:2px solid var(--ink)}a.reg:hover{background:var(--card)}
+.reg b{display:block;line-height:1.25}.num{text-align:right;font:15px system-ui}
+.strip{position:relative;height:26px;border-left:1px solid var(--rule)}.strip i{position:absolute;bottom:0;background:var(--ink);width:max(3px,1.1%)}
+.strip s{position:absolute;top:2px;width:6px;height:6px;background:var(--wine);transform:translateX(-50%) rotate(45deg)}
+.strip span{position:absolute;transform:translateX(-50%);bottom:2px;text-decoration:none}
+.stats{display:flex;flex-wrap:wrap;gap:8px 34px;margin:14px 0}.stats div{font:13px system-ui;color:var(--mute)}.stats b{display:block;font:30px Georgia;color:var(--wine)}
+@media(max-width:700px){.reg,.head{grid-template-columns:minmax(0,1fr) 3em}.reg .strip,.head .strip{display:none}}
+</style></head><body><main>
+<div id="list"><h1>Institution <i>files</i></h1>
+<p>Find a church, school or business. Follow its addresses through the city directories.</p>
+<p class="warn">Built by AI from uncorrected scan text and not checked by a historian. One place can have several files under different spellings, types are guessed from words in the name. Check the original pages before citing.</p>
+<div class="row"><input id="q" placeholder="Search places, people, addresses" aria-label="Search places, people, addresses"><select id="t" aria-label="Type"><option value="">All types</option></select><span hidden><input type="checkbox" id="d"><input type="checkbox" id="h"></span><select id="s" aria-label="Sort"><option value="y">Most directory years</option><option value="f">First listed</option><option value="n">Name</option></select></div>
+<p id="n" class="small"></p><p class="small"><span style="color:#002D56">◆</span> Listed in a directory</p>
+<div class="head"><div>Institution</div><div class="strip" id="axis"></div><div class="num">Dir. yrs</div></div><div id="out"></div><p><button id="more">Show more</button></p></div>
+<div id="file" hidden></div>
+</main><script src="common.js"></script><script>
+const A=1922,B=1948,x=y=>((y-A)/(B-A)*100).toFixed(2)+"%";
+const strip=(years,per)=>{const max=Math.max(1,...Object.values(per));return `<div class="strip">${years.map(y=>`<s style="left:${x(y)}" title="Listed ${y}"></s>`).join("")}${Object.entries(per).map(([y,n])=>`<i style="left:${x(+y)};height:${Math.max(3,n/max*18)}px" title="${n} mentions in ${y}"></i>`).join("")}</div>`};
+$("#axis").innerHTML=[1925,1930,1935,1940,1945].map(y=>`<span style="left:${x(y)}">${y}</span>`).join("")+"&nbsp;";
+let limit=100;
+get("institutions.json").then(async I=>{const M=await meta;
+ $("#t").insertAdjacentHTML("beforeend",[...new Set(I.map(i=>i.t))].sort().map(t=>`<option>${t}</option>`).join(""));
+ $("#q").value=q.get("q")||"";$("#t").value=q.get("t")||"";
+ function draw(){const s=$("#q").value.toLowerCase(),t=$("#t").value,d=$("#d").checked,k=$("#s").value;
+  const r=I.filter(i=>(!t||i.t==t)&&(!d||i.e)&&(!$("#h").checked||i.h)&&(!s||(i.n+" "+i.a).toLowerCase().includes(s)));
+  r.sort((a,b)=>k=="n"?a.n.localeCompare(b.n):k=="f"?a.y[0]-b.y[0]:k=="y"?b.y.length-a.y.length:b.m-a.m||b.y.length-a.y.length);
+  $("#n").textContent=`${r.length.toLocaleString()} of ${I.length.toLocaleString()} files`;
+  $("#out").innerHTML=r.slice(0,limit).map(i=>`<a class="reg" href="#${i.id}"><div><b>${esc(i.n)}</b><span class="small">${i.t}${i.e?` · <strong>Established ${i.e}</strong>`:""}${i.h?" · <strong>History</strong>":""} · ${i.y[0]}–${i.y.at(-1)}</span></div>${strip(i.y,i.p)}<div class="num">${i.y.length}</div></a>`).join("");
+  $("#more").hidden=r.length<=limit}
+ $("#q").oninput=$("#t").onchange=$("#d").onchange=$("#h").onchange=$("#s").onchange=()=>{limit=100;draw()};$("#more").onclick=()=>{limit+=200;draw()};
+ let at=0;
+ async function route(){const id=decodeURIComponent(location.hash.slice(1));
+  if(!id){$("#file").hidden=true;$("#list").hidden=false;scrollTo(0,at);return}
+  at=$("#list").hidden?at:scrollY;const f=await get(`inst/${id}.json`);
+  $("#list").hidden=true;$("#file").hidden=false;
+  const n=Object.values(f.per).reduce((a,b)=>a+b,0);
+  $("#file").innerHTML=`<p><a href="#">← All institutions</a></p><div class="small">${f.kind}</div><h1>${esc(f.name)}</h1>
+  <div class="stats"><div><b>${f.years[0]}–${f.years.at(-1)}</b>years listed</div><div><b>${f.years.length}</b>directory years</div></div>
+  ${f.est?`<p><strong>Established ${f.est[0]}</strong> · ${esc(f.est[1])} <a href="${f.est[2]}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
+  ${f.hist?`<h2>Short history</h2><p class="warn">Drafted by AI from the linked sources and not checked by a historian.</p>${f.hist.map(h=>`<p>${esc(h[0])} <a class="small" href="${h[2]}" target="_blank" rel="noopener">(${esc(h[1])})</a></p>`).join("")}`:""}
+  <h2>What the directories show</h2><p>${esc(f.record)}</p>
+  ${f.who.length?`<h2>Connections</h2><ul>${f.who.map(w=>`<li><b>${esc(w[0])}</b>: ${esc(w[1])} <a class="small" href="${w[3]}" target="_blank" rel="noopener">(${esc(w[2])})</a></li>`).join("")}</ul>`:""}
+  <div style="margin:20px 0">${strip(f.years,f.per)}<div class="strip" style="border:0">${[1925,1930,1935,1940,1945].map(y=>`<span class="small" style="left:${x(y)}">${y}</span>`).join("")}</div></div>
+  ${f.today.length?`<h2>Find it today</h2><p class="small">The old numbers searched on today's map. Streets were renumbered and cleared, so what you find may not be the same spot.</p>${f.today.map(a=>`<p><a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(a[1]+", Charlotte, NC")}" target="_blank" rel="noopener">${esc(a[0])}${a[1]!=a[0]?" → "+esc(a[1]):""} ↗</a></p>`).join("")}`:""}${f.people.length?`<h2>People named in the directories</h2><p class="small">Read by machine from the listing lines, so names may be misspelled or split. Years are directory years, not full terms. Select a name to search for it.</p>${table(["Name","Listed as","Years"],f.people.map(x=>[`<a href="institutions.html?q=${encodeURIComponent(x[0])}#">${esc(x[0])}</a>`,esc(x[1]),x[2].length>1?x[2][0]+"–"+x[2].at(-1):x[2][0]]))}`:""}<div id="gb"></div><h2>In the directories</h2>${table(["Year","Address","As printed (scan text)","Map"],f.dir.map(e=>[source(M,e[0],e[3]),esc(e[1]),esc(e[2]),`<a href="map.html?year=${e[0]}">${e[0]}</a>`]))}`;
+  fetch("greenbook.json").then(r=>r.json()).then(G=>{const mine=G.places.filter(p=>(G.inst[id]||[]).includes(p.id));
+   if(mine.length&&$("#gb"))$("#gb").innerHTML=`<h2>Green Book</h2>${mine.map(p=>`<p><a href="greenbook.html#${p.id}">${esc(p.addr)}</a>: listed as ${p.names.map(esc).join(", ")}</p>`).join("")}<p class="small">Matched by address; the Green Book name may belong to a different business or household.</p>`});
+  scrollTo(0,0)}
+ onhashchange=route;draw();route();
+});
+</script></body></html>
