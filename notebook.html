@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Charlotte — Historian Commentary Notebook</title>
+<style>
+.sitebar{flex:none;background:#f6f1e7;border-bottom:1px solid #ddd3c0;font:14px/1.2 Helvetica,Arial,sans-serif;letter-spacing:.02em}
+.sitebar nav{display:flex;flex-wrap:wrap;gap:0 22px;max-width:1040px;margin:0 auto;padding:4px 20px;border:0}
+.sitebar a{color:#1c1a17;text-decoration:none;padding:10px 0 8px;border-bottom:2px solid transparent;white-space:nowrap}
+.sitebar a:hover{color:#002D56}
+.sitebar a[aria-current]{color:#002D56;border-bottom-color:#002D56;font-weight:bold}
+.sitebar a.badge{margin-left:auto;color:#625c52;font-size:12px}
+@media(max-width:600px){.sitebar{font-size:13px}.sitebar nav{gap:0 14px;padding:2px 12px}.sitebar a{padding:8px 0 6px}.sitebar a.badge{margin-left:0}}
+:root{--ink:#1c1a17;--mute:#625c52;--paper:#f6f1e7;--card:#fffdf8;--rule:#ddd3c0;--red:#002D56}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased}
+a{color:var(--red)} main{max-width:960px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:36px;line-height:1.1;margin:0 0 10px}
+.intro{color:var(--mute);font:14.5px/1.5 Helvetica,Arial,sans-serif;margin:0 0 20px}
+.composer{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+label{display:block;font:bold 12px Helvetica,Arial,sans-serif;color:var(--mute);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #cbbda6;border-radius:4px;font:15px/1.45 Georgia,'Times New Roman',serif;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:bold 13.5px Helvetica,Arial,sans-serif;padding:8px 15px;border-radius:4px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+button.sec{background:var(--card);color:var(--red)}
+button.del{background:none;border-color:#ccc;color:#625c52;padding:4px 9px;font-size:12px}
+.note{background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--red);border-radius:5px;padding:16px 18px;margin-bottom:14px}
+.note.checked{border-left-color:#1c4d2e} .note.prov{border-left-color:#e8782a}
+.note-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.note-meta{font:12.5px Helvetica,Arial,sans-serif;color:var(--mute);margin-bottom:8px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font:bold 11px Helvetica,Arial,sans-serif;text-transform:uppercase;background:#f0e7d8;color:var(--ink)}
+.note.checked .pill{background:#1c4d2e;color:#fff} .note.prov .pill{background:#e8782a;color:#fff}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style><style>
+.sitebar{background:#001a33;border:0}
+.sitebar nav{max-width:1260px;align-items:center;gap:0 22px;padding:0 20px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.sitebar nav a,.sitebar nav a.badge{color:#faf7f1;text-decoration:none;font:600 13px Arial,sans-serif;padding:15px 0;white-space:nowrap;flex:none}
+.sitebar nav a:first-child{font:normal 22px Georgia,serif;letter-spacing:-.04em;margin-right:10px;padding:10px 0}
+.sitebar nav a:hover,.sitebar nav a[aria-current]{color:#fffaf2;border-bottom:2px solid #d98fa4}
+:focus-visible{outline:3px solid #FFB81C;outline-offset:2px}
+body{--red:#002D56;--ink:#001a33;--paper:#faf7f1}
+h1{letter-spacing:-.03em}
+header h1{color:#001a33}
+#years button,#yrbtns button{border-color:#002D56;color:#002D56;padding:7px 10px;margin:2px;border-radius:2px}
+#years button[aria-pressed=true],#yrbtns button[aria-pressed=true]{background:#001a33;color:#fff}
+@media(max-width:760px){.sitebar nav{padding:0 12px;gap:0 16px}header label{white-space:normal}header .controls{gap:6px}header:has(#yrbtns){max-height:40vh;overflow:auto;padding:10px}header h1{font-size:19px}}
+</style><link rel="stylesheet" href="exhibition.css"></head><body class="reading"><div class="mast"><nav aria-label="Main"><a href="index.html">Black <i>Charlotte</i></a><div class="navitems"><a href="neighborhoods.html">Neighborhoods</a><a href="map.html">Map</a><a href="institutions.html">Institutions</a><a href="threads.html">Threads</a><a href="notebook.html" aria-current="page">Notebook</a></div><a class="lookup-link" href="index.html#archive">Search</a></nav></div>
+
+
+<div class="opening"><div class="open-inner"><div><div class="kicker">Research room &nbsp; / &nbsp; Personal collection</div><h1>Research <i>notebook</i></h1><p>Keep a record of the addresses, names and questions you find. Notes stay in this browser. Export a copy before clearing your browsing data.</p></div><div class="folio"><strong id="total">–</strong>Saved notes</div></div></div><main><h2>New note</h2>
+
+<section class="composer">
+  <div class="grid">
+    <div><label for="ntitle">Title / Topic</label><input id="ntitle" placeholder="e.g. 400 block of South Brevard"></div>
+    <div><label for="nstatus">Verification status</label>
+      <select id="nstatus">
+        <option value="Checked Finding">Checked Finding (verified on page image)</option>
+        <option value="Provisional Pattern">Provisional Pattern</option>
+        <option value="Lead">Lead (needs scan check)</option>
+      </select>
+    </div>
+    <div><label for="nplace">Place / Street / Institution</label><input id="nplace" placeholder="e.g. 401 South Brevard"></div>
+    <div><label for="nsrc">Source and page or issue date</label><input id="nsrc" placeholder="e.g. 1940 directory, PDF page 151"></div>
+  </div>
+  <label for="nbody">Research notes</label>
+  <textarea id="nbody" placeholder="What did you find? What still needs checking?"></textarea>
+  <div class="actions">
+    <button type="button" id="btn-save">Save Note</button>
+    <button type="button" class="sec" id="btn-export-md">Export Markdown (.md)</button>
+    <button type="button" class="sec" id="btn-export-json">Backup JSON</button>
+  </div>
+</section>
+
+<h2>Saved notes</h2><section id="notes-list"></section>
+</main>
+<script>
+const KEY = 'black_charlotte_historian_notebook_v1';
+const SEED = [];
+
+function loadNotes() {
+  try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : SEED; }
+  catch { return SEED; }
+}
+function saveNotes(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+
+let notes = loadNotes();
+const list = document.getElementById('notes-list');
+
+function render() {
+  document.getElementById('total').textContent=String(notes.length).padStart(2,'0');
+  list.innerHTML = '';
+  if (!notes.length) { list.innerHTML = '<p style="color:#625c52">No notes yet.</p>'; return; }
+  for (const n of notes) {
+    const cls = n.status === 'Checked Finding' ? 'checked' : (n.status === 'Provisional Pattern' ? 'prov' : '');
+    const div = document.createElement('article');
+    div.className = 'note ' + cls;
+    div.innerHTML = `
+      <div class="note-head">
+        <strong>${n.title.replace(/</g,'&lt;')}</strong>
+        <div><span class="pill">${n.status}</span> <button class="del" data-id="${n.id}">Delete</button></div>
+      </div>
+      <div class="note-meta">${n.date} · ${n.place.replace(/</g,'&lt;')} · <i>${n.src.replace(/</g,'&lt;')}</i></div>
+      <div>${n.body.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>
+    `;
+    div.querySelector('.del').onclick = () => {
+      notes = notes.filter(x => x.id !== n.id); saveNotes(notes); render();
+    };
+    list.appendChild(div);
+  }
+}
+
+document.getElementById('btn-save').onclick = () => {
+  const title = document.getElementById('ntitle').value.trim();
+  const body = document.getElementById('nbody').value.trim();
+  if (!title || !body) { alert('Please enter at least a title and commentary note.'); return; }
+  notes.unshift({
+    id: 'n-' + Date.now(),
+    date: new Date().toISOString().slice(0, 10),
+    title,
+    status: document.getElementById('nstatus').value,
+    place: document.getElementById('nplace').value.trim() || 'Charlotte',
+    src: document.getElementById('nsrc').value.trim() || 'Unassigned source',
+    body
+  });
+  saveNotes(notes); render();
+  document.getElementById('ntitle').value = '';
+  document.getElementById('nplace').value = '';
+  document.getElementById('nsrc').value = '';
+  document.getElementById('nbody').value = '';
+};
+
+function download(filename, text, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: mime}));
+  a.download = filename; a.click();
+}
+
+document.getElementById('btn-export-md').onclick = () => {
+  const md = ['# Black Charlotte — Historian Commentary Notebook\n']
+    .concat(notes.map(n => `## ${n.title} [${n.status}]\n- **Date:** ${n.date}\n- **Place/Institution:** ${n.place}\n- **Source:** ${n.src}\n\n${n.body}\n`))
+    .join('\n---\n\n');
+  download('black_charlotte_commentary_notebook.md', md, 'text/markdown');
+};
+document.getElementById('btn-export-json').onclick = () => {
+  download('black_charlotte_notebook.json', JSON.stringify(notes, null, 2), 'application/json');
+};
+render();
+</script><div class="endnav"><a href="index.html">← Exhibition home</a><a href="https://github.com/brobin09/black-charlotte/issues/new">Send a correction ↗</a></div></body></html>

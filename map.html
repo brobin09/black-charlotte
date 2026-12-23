@@ -6,6 +6,7 @@ const map=L.map("map").setView([35.232,-80.845],14);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(map);
 const layer=L.layerGroup().addTo(map);let timer;
 let timer2;let year=1940;
+if(q.get("hood"))map.setView(q.get("hood").split(",").map(Number),16);
 const green=L.layerGroup();let gbLoaded;
 async function greenbook(){
  if(!$("#gb").checked){green.remove();return}

@@ -1,0 +1,127 @@
+/* Black Durham exhibition */
+:root{color-scheme:light;--wine:#002D56;--rose:#FFB81C;--linen:#faf7f1;--night:#001a33;--edge:#d6cec7}
+body{--ink:var(--night);--red:var(--wine);--bg:var(--linen);--paper:var(--linen);--mute:#584e4c;--rule:var(--edge);--tab:#efe6e1;--card:#fffdf9;--out:#002D56;--dir:#002D56;--warn:#f1e8e3;--trib:#001a33;color:var(--night);background:var(--linen);accent-color:var(--wine)}
+body :focus-visible{outline:3px solid #FFB81C;outline-offset:3px}
+a{text-underline-offset:3px}
+.mast,.mast *,.opening,.opening *,.endnav,.atlashead{box-sizing:border-box}
+.mast{background:var(--linen);border-bottom:4px solid var(--wine);flex:none;position:relative;z-index:2100}
+.mast nav,.open-inner,.endnav{width:min(90%,1260px);margin:auto;display:flex;align-items:center;gap:clamp(14px,2vw,40px)}
+.mast nav{min-height:72px;padding:0;background:none;border:0;max-width:none}
+.mast a,.mast button,.endnav a,.jump a,.atlashead button,.guide{font:600 14px/1.35 Arial,sans-serif;color:var(--night);text-decoration:none;white-space:nowrap}
+.mast a:first-child{margin-right:auto;font:bold 25px Georgia;letter-spacing:-1px}
+.mast i{font-weight:400;color:var(--wine)}
+.mast .navitems{display:flex;align-items:center;gap:inherit}
+.mast .navitems a:first-child{font:600 14px Arial;letter-spacing:normal}
+.mast a[aria-current],.mast a:hover,.endnav a:hover{color:var(--wine);text-decoration:underline;text-underline-offset:6px}
+.mast button,.mast .lookup-link{background:none;color:var(--wine);border:1px solid;padding:10px 15px;cursor:pointer;border-radius:0}
+.mast button{display:none}
+.opening,.atlashead{background:var(--night);color:var(--linen)}
+.open-inner{justify-content:space-between;gap:5%;padding:clamp(32px,4vw,64px) 0}
+.opening h1,.atlashead h1,.sculpt .brand{font:400 clamp(48px,6.6vw,100px)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:14px 0}
+.opening h1 i,.atlashead h1 i,.sculpt .brand i{font-weight:400}
+.kicker,.folio,.jump span,.composer label,.entrycount{font:bold 12px/1.45 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
+.opening .kicker,.atlashead .kicker{color:var(--rose)}
+.opening p{font:clamp(17px,1.5vw,22px)/1.5 Georgia;max-width:54ch;margin:0}
+.opening figure{margin:0;width:35%;flex:none}
+.opening img{display:block;width:100%;aspect-ratio:1.95;object-fit:cover;object-position:50% 65%}
+.opening figcaption{font:12px/1.5 Arial;margin-top:8px}
+.opening figcaption a{color:var(--rose)}
+.folio{color:var(--rose);text-align:right;min-width:150px}
+.folio strong{display:block;font:italic 64px Georgia;letter-spacing:-.05em;color:var(--linen)}
+.endnav{border-top:1px solid var(--edge);padding:28px 0 52px;justify-content:space-between;flex-wrap:wrap}
+.reading main,.register .band{width:min(90%,1180px);max-width:none;padding:32px 0 58px;margin:auto}
+.reading h2,.register h2,.register h3,#panel h2{font:400 clamp(32px,3.5vw,54px)/1.08 Georgia;letter-spacing:-.04em;margin:18px 0}
+.reading .warn,.register .warn{background:none;color:#544b49;border:none;border-left:3px solid var(--wine);padding:4px 14px;margin:0 0 24px;font:14px/1.55 Arial}
+.jump{display:flex;flex-wrap:wrap;gap:16px 26px;border-block:1px solid var(--edge);padding:20px 0;align-items:center}
+.jump a:hover,.jump a:focus{text-decoration:underline}
+.thread{border:none;border-bottom:1px solid var(--edge);margin:0;padding:46px 0;background:none;border-radius:0;display:grid;grid-template-columns:1fr 1.65fr;gap:0 7%;align-items:start}
+.thread>*{grid-column:2;min-width:0;margin:0 0 18px}
+.thread .chapter{grid-column:1;grid-row:1/5}
+.thread p,.thread li{font:18px/1.65 Georgia;overflow-wrap:anywhere}
+.thread li+li{margin-top:16px}
+.thread code,.reading td code{white-space:normal;overflow-wrap:anywhere;font-size:.92em}
+.reading a:not(.mast a,.endnav a,.jump a){color:var(--wine)}
+.reading .badge-ep,.note .pill{padding:6px 10px;border-radius:0;background:#473f40;color:white}
+.reading .ep-prov,.note.prov .pill{background:var(--wine)}
+.reading .ep-checked,.note.checked .pill{background:var(--night)}
+.join-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.join-box{border:0;border-top:2px solid var(--wine);border-radius:0;background:none;padding:18px 8px}
+.join-box b{font:24px Georgia}.join-box p{font:16px/1.5 Georgia}
+.reading .ledger{overflow-x:auto;max-width:100%}
+.ledger table{margin:0;border:0;background:transparent;min-width:720px}
+.ledger th{background:var(--night);color:var(--linen);font:600 13px Arial}
+.ledger td,.ledger th{padding:15px 12px;line-height:1.55;border-bottom:1px solid var(--edge)}
+.ledger tr:nth-child(odd) td{background:#f2ece6}
+.ledger td:first-child{font-weight:bold;color:var(--wine)}
+.reading .composer{border:0;border-top:2px solid var(--wine);border-radius:0;padding:24px;background:#fffcf8}
+.composer .grid{gap:18px;margin-bottom:18px}.composer label{letter-spacing:.06em;margin-bottom:7px}
+.composer input,.composer select,.composer textarea,.register input[type=search],.register select{background:white;color:var(--night);border:1px solid #a69895;border-radius:0;padding:12px;font:16px/1.4 Georgia;max-width:100%;box-sizing:border-box}
+.composer textarea{min-height:154px;font-size:18px}
+.composer button,.register .chip{border-radius:0;padding:12px 16px}
+.composer button:first-child,.register .chip[aria-pressed=true]{background:var(--wine);color:white;border-color:var(--wine)}
+.reading .note{border:none;border-left:3px solid var(--wine);border-radius:0;overflow-wrap:anywhere}
+.entrycount{display:block;margin:24px 0 12px}
+.register .ctl{padding:18px;background:#eee7e1;gap:12px}
+.register .ctl select{max-width:100%}.register .ctl input[type=search]{max-width:none}
+.register .row{padding:14px 0}.register .nm{font:20px Georgia}.register .nm small{font:13px Arial;margin-top:4px}
+.register h3{font-size:26px}.register .figs b{color:var(--wine);font:38px Georgia}
+.register:has(.head) .opening,.register:has(.head) .warn{display:none}
+.register .head h2{font-size:clamp(36px,4vw,58px)}
+.register .kind{color:var(--wine);letter-spacing:.1em}
+.atlas .mast nav,.sculpt .mast nav{min-height:56px;width:95%}
+.atlas{height:100dvh;overflow:hidden}
+.atlashead{display:flex;align-items:center;padding:12px 2.5%;gap:24px;flex:none}
+.atlashead h1{font-size:clamp(28px,3vw,44px);margin:0}
+.atlashead button{background:var(--wine);padding:10px 16px;color:white;border:0;cursor:pointer;margin-left:auto}
+.atlas header{padding:10px 2.5%;background:var(--linen);max-height:34vh;overflow:auto;flex:none}
+.atlas header[hidden]{display:none}.atlas header summary,.atlas button.link{color:var(--wine)}
+.atlas #years button,.atlas .controls button,.atlas .nbbar button,.atlas .trybtn{background:white;border:1px solid #ac9b99;border-radius:0;color:#002D56;font:600 13px Arial;padding:7px 10px}
+.atlas button:is(:hover,[aria-pressed=true]):not(.leaflet-control *,.link,.mempill){background:var(--wine)!important;color:white!important;border-color:var(--wine)!important}
+.atlas #nav{background:var(--linen);padding:5px;gap:2px}.atlas #nav button{font:600 13px Arial;padding:8px}
+.atlas aside{background:var(--linen)}.atlas #panel{padding:14px 20px;line-height:1.55}
+.atlas #panel h2{font-size:26px;margin-top:0}.atlas #panel h3{font-size:18px}
+.atlas #map{min-height:0}.atlas #stat{font:14px/1.4 Georgia}.atlas .gap{border-color:var(--wine)}
+.atlas #yrbtns{display:block;width:100%}.atlas header input{accent-color:var(--wine)}
+.atlas .leaflet-popup-content-wrapper{border-radius:0;border-top:4px solid var(--wine);background:var(--linen)}
+.sculpt .mast{position:fixed;inset:0 0 auto}
+.sculpt .topbar{top:75px}.sculpt .brand{color:var(--linen);background:var(--night);border-radius:0;padding:10px 16px;font-size:28px;margin:0;text-transform:none}
+.sculpt .brand .era-badge{color:var(--rose);font:12px Arial}
+.sculpt .timeline-rail,.sculpt .controls,.sculpt .popover,.sculpt .icon-btn{background:var(--linen);border-radius:0}
+.sculpt .ctrl-btn{border-radius:0;font:600 13px Arial}.sculpt .ctrl-btn.primary{background:var(--wine)}
+.sculpt #caption-card{background:var(--night);border-radius:0;color:var(--linen);border-top:3px solid var(--wine)}
+.sculpt #caption-text{font:17px/1.4 Georgia}.sculpt #caption-year{color:var(--rose)}
+.sculpt #loading{background:var(--night);color:var(--linen);text-transform:none;font:28px Georgia;letter-spacing:-.02em;text-align:center}
+.sculpt #loading a{color:var(--rose)}
+@media(max-width:1050px){
+.mast nav{min-height:58px;gap:10px}.mast button{display:block}.mast .navitems{display:none;position:absolute;top:100%;left:0;right:0;background:var(--linen);padding:16px 5%;border-bottom:3px solid var(--wine);grid-template-columns:1fr 1fr}
+.mast .navitems.open{display:grid}.mast .navitems a{padding:10px 0}
+}
+@media(max-width:760px){
+.open-inner{display:block}.opening figure{width:100%;margin-top:24px}.opening img{aspect-ratio:2.1}.folio,.atlashead .kicker{display:none}
+.thread{display:block;padding:26px 0}.join-grid,.composer .grid{grid-template-columns:1fr}
+.reading .composer,.register .ctl{padding:14px}.composer .actions button{width:100%}
+.register .ctl select{width:100%}.atlashead{gap:6px;padding:10px 3%}.atlashead button{padding:10px;font-size:12px}
+.atlas header,.atlas header:has(#yrbtns){max-height:27dvh;padding:8px 3%}
+.atlas main #map{min-height:50%}.atlas aside{height:50%}.atlas #nav{flex-wrap:nowrap;overflow-x:auto;flex:none}.atlas #nav button{white-space:nowrap}
+.atlas header label,.atlas .key span{white-space:normal}
+.sculpt .topbar{left:10px;right:10px}.sculpt .brand{font-size:20px;padding:8px}.sculpt .era-badge{display:none}
+.sculpt .popover{max-width:calc(100vw - 24px);max-height:56vh;overflow:auto}.sculpt .controls{gap:3px;flex-wrap:wrap;justify-content:center}.sculpt .ctrl-btn{font-size:12px;padding:8px}.sculpt .ticks{font-size:8px}
+}
+@media(max-width:420px){.mast nav{width:94%}.mast a:first-child{font-size:21px}.mast button,.mast .lookup-link{padding:8px 10px;font-size:13px}.atlashead h1{font-size:24px}}
+.reading .opening figcaption a{color:var(--rose)}
+.atlas #years,.atlas #nbbar{margin:0 0 7px}
+.atlas #nbbar{overflow-x:auto;flex-wrap:nowrap;padding:3px 0;scrollbar-width:thin}
+.atlas #nbbar>*{flex:none}
+.atlas .nbbar button{padding:6px 9px}
+.atlas .nbbar button[aria-pressed=true]{color:white;background:var(--wine)}
+@media(max-width:760px){
+.atlas #years,.atlas #yrbtns,.atlas .controls>span:nth-child(2){display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.atlas #years>*,.atlas #yrbtns>*,.atlas .controls>span:nth-child(2)>*{flex:none;white-space:nowrap}
+.atlas #years{display:block;white-space:nowrap}
+.atlas #basemaps{display:flex!important;margin:4px 0!important;flex-wrap:wrap!important}
+.atlas #basemaps b{display:none}
+.atlas #basemaps button{padding:6px;font-size:12px}
+.atlas header .controls{min-width:0}
+.opening .folio:has(#total){display:flex;align-items:center;gap:12px;margin-top:16px}
+.opening .folio #total{font-size:28px}
+}

@@ -1,32 +1,151 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Black Charlotte, 1925–1945</title><link rel="stylesheet" href="style.css"></head><body><main>
-<p class="small">NORTH CAROLINA / 1925–1945</p><h1>Black <i>Charlotte</i></h1>
-<p id="lede">Homes, work, churches, schools and businesses, read from the city directories.</p>
-<p class="warn">AI-built draft, not checked by a historian. Names and addresses come from uncorrected OCR. Check every one against the original page.</p>
-<h2>Search the directories</h2><form class="row" id="f"><input id="name" placeholder="Surname first, e.g. Wyche R H" size="32" aria-label="Name"><input id="extra" placeholder="Job or street (optional)" aria-label="Job or street"><select id="yr" aria-label="Year"><option value="">All years</option></select><button>Search</button></form><div id="out"></div>
-<h2>Listings by year</h2><div class="bars" id="bars"></div><p class="small" id="barnote">Each bar is one directory. Bar height reflects what the directory listed and what the scan could read, not population. Select a bar to open its map.</p>
-<h2>Places to start</h2><div class="cards" id="cards"></div>
-</main><script src="common.js"></script><script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Charlotte · A living city in the archives, 1925–1945</title>
+<meta name="description" content="Explore Black life in Charlotte, North Carolina through photographs, city directories, street maps and the Black press.">
+<style>
+*{box-sizing:border-box}html{--paper:#faf7f1;--green:#001a33;--gold:#fffaf2;--red:#002D56;--line:#ccc3be;scroll-padding-top:12px}
+body{background:var(--paper);color:var(--green);margin:0;font:18px/1.55 Georgia,serif}
+a{color:inherit;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button,input,select{font:inherit;color:inherit;min-width:0}button,select,input[type=range]{cursor:pointer}
+button{border:0;background:none;padding:0}button:hover{opacity:.8}:focus-visible{outline:3px solid #FFB81C;outline-offset:4px}
+nav,.wrap,header>div,footer>div{width:min(90%,1260px);margin:auto}
+nav,.row,.actions,.controls,.bar,.lookup{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav{min-height:76px;font:600 14px Arial,sans-serif;gap:clamp(16px,2.5vw,44px)}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.brand{font: bold 25px Georgia;letter-spacing:-1px;margin-right:auto}
+.brand i{font-weight:normal}.searchlink{border:1px solid;padding:11px 18px;display:inline-flex;align-items:center;gap:10px}
+header,footer,.dark{background:var(--green);color:var(--paper)}
+header>div,.split,.cols{display:grid;grid-template-columns: .87fr 1.35fr;align-items:center;gap:5%}
+header>div{padding:clamp(32px,4vw,68px) 0}
+.eyebrow,label,.tag,summary,.small,.btn,.lookup button,.controls,.bar,select,.note,figcaption,.index,.more{font:600 13px/1.5 Arial,sans-serif}
+.eyebrow,.tag{text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--red)}
+header .eyebrow,.dark .eyebrow,footer .eyebrow{color:var(--gold)}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-weight:400;letter-spacing:-.05em;line-height:1.02}
+h1{font-size:clamp(72px,9.4vw,144px);margin:25px 0;line-height:.86}
+h1 i{display:block;color:var(--gold)}
+header p{max-width:37ch;font-size:clamp(18px,1.49vw,23px);line-height:1.45}
+.actions{margin-top:30px;gap:22px}.btn,.lookup button,.more{background:var(--green);color:white;text-decoration:none;padding:15px 22px;display:inline-block}
+header .btn,.dark button{background:var(--gold);color:var(--green)}
+img{display:block;width:100%}.plate{overflow:hidden;aspect-ratio:1.4;background:#111111}.plate img{height:100%;object-fit:cover;transform:scale(1.08)}
+[hidden]{display:none!important}
+.controls{gap:8px;margin-top:14px}.controls button{color:inherit;border:1px solid #af9da2;border-radius:50%;width:42px;height:42px;font:22px Georgia}
+.controls figcaption{margin-right:auto;font-weight:400;flex:1;min-width:130px}.controls a{color:var(--gold)}
+section.wrap,.dark>div,footer>div{padding:clamp(46px,6vw,90px) 0}
+section.wrap+section.wrap{border-top:1px solid var(--line)}
+h2{font-size:clamp(40px,5.2vw,74px);margin:12px 0 24px}h3{font-size:clamp(30px,3vw,46px);margin:12px 0 18px}
+p+p{margin-top:15px}.note,figcaption{font-weight:400;font-size:14px}.note{max-width:80ch;margin-top:14px}
+#archive{padding:36px 0}.bar{gap:0;border-bottom:2px solid;flex-wrap:nowrap;margin-top:8px}
+.bar input{flex:1;background:transparent;border:0;font:clamp(20px,2.4vw,34px) Georgia;padding:14px 0;width:100%}
+.bar select{padding:10px;background:transparent;border:0}.bar button{padding:12px 20px}
+.examples{margin-top:12px;gap:14px}.examples button{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+#hits a{display:block;padding:15px 0;border-top:1px solid var(--line);text-decoration:none;overflow-wrap:anywhere}
+#hits a:hover strong{text-decoration:underline}#hits span,#hits strong{display:block}.more{margin-top:20px}
+.split,.cols{grid-template-columns:1fr 1fr;gap:6%}.split figure figcaption{margin-top:10px}
+article{padding:28px 0;border-bottom:1px solid var(--line)}article:last-child{border:0}article p{max-width:62ch;margin-bottom:15px}
+article a,.index a{color:var(--red)}.index{margin-top:25px}
+#years{display:grid;grid-template-columns:repeat(6,1fr);margin:35px 0 28px}
+#years button{background:transparent;padding:16px 0;color:inherit;border-top:1px solid #a29398;font:20px Georgia}
+#years [aria-pressed=true]{background:var(--gold);color:var(--green)}
+#edition{border-left:2px solid var(--gold);padding-left:22px;min-height:130px}
+.lookup{gap:12px;align-items:end;margin-top:24px}.lookup label{flex:2 1 180px;min-width:0}.lookup .edition{flex:1 1 110px}.lookup select{display:block;width:100%;height:50px;background:var(--paper);color:var(--green);margin-top:6px;border:none;padding:0 12px;font-size:16px}
+.lookup button{height:50px}.compare{position:relative;overflow:hidden;aspect-ratio:1.45;--pos:50%}
+.compare img{width:100%;height:100%;object-fit:cover}.compare img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}
+.compare:after{content:'';position:absolute;top:0;bottom:0;left:var(--pos);width:3px;background:var(--green)}
+#slider{width:100%;margin:10px 0;accent-color:var(--red);height:28px}.between{justify-content:space-between}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.links a{border-top:1px solid;padding:20px 0;text-decoration:none}.links a:hover h3{text-decoration:underline}.links h3{font-size:30px}
+details{margin-top:24px}summary{cursor:pointer;padding:16px 0;border-top:1px solid;font-size:17px}
+.cols{align-items:start;font-size:16px;gap:32px}.cols h2{font-size:32px;margin:30px 0 18px}
+footer .row{margin-top:22px}.skip{position:absolute;top:-100px}.skip:focus{top:0;background:white;padding:10px;z-index:3}
+@media(max-width:940px){header>div,.split,.cols{grid-template-columns:1fr;gap:26px}h1{font-size:clamp(52px,12vw,104px)}h1 i{display:inline}header p{max-width:56ch}nav{padding:15px 0;gap:14px}.links{grid-template-columns:1fr 1fr}#years{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:680px){.brand{width:100%}nav{font-size:13px;gap:12px}.searchlink{position:absolute;top:10px;right:5%;padding:8px}.links{grid-template-columns:1fr;gap:0}.bar{display:grid;grid-template-columns:1fr auto;gap:8px;border:0}.bar input{grid-column:1/-1;border-bottom:1px solid}.bar select{padding-left:0}.actions{margin-top:22px}#years button{font-size:17px}.controls{gap:6px}.controls button{width:36px;height:36px}.controls figcaption{font-size:12px}.lookup button{width:100%}.lookup label{flex-basis:150px}.lookup .edition{flex-basis:100px}body{font-size:17px}.eyebrow{font-size:11px}}
+#compare.expanded .split{display:block}#compare.expanded .compare{aspect-ratio:1}#compare.expanded figure{max-width:900px;margin:0 auto 32px}#expand{color:var(--red);text-decoration:underline;text-underline-offset:4px;margin-top:14px}
+@media(max-width:400px){.controls figcaption{font-size:12px}.controls a{display:inline-block}.actions{gap:14px}.actions .btn{padding:14px 16px}}
+header .btn,.dark .lookup button,#years [aria-pressed=true],.bar button,.actions .btn,.more{background:#002D56;color:#fffaf2}
+header .eyebrow,.dark .eyebrow,footer .eyebrow,.controls a{color:#FFB81C}
+h1 i{color:#faf7f1}
+.brand i,.links a:hover,.searchlink{color:var(--red)}
+header{border-top:4px solid #002D56}
+@media(max-width:810px){nav{gap:12px}.brand{width:100%}.searchlink{position:absolute;top:10px;right:5%}}@media(max-width:500px){nav{font-size:13px;gap:10px}.links h3{font-size:27px}}
+#photographs>p{max-width:72ch;line-height:1.55}
+.prints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin:30px 0}
+.prints img{aspect-ratio:1.25;object-fit:contain;background:#111;cursor:zoom-in}
+.prints figcaption{font:17px/1.45 Georgia,serif;margin-top:14px}
+.prints strong{display:block;font-size:23px;font-weight:400;line-height:1.2;margin-bottom:8px}
+.prints small{display:block;font:13px/1.55 Arial,sans-serif;margin-top:10px;color:var(--red)}
+#photographs summary{cursor:pointer;color:var(--red);padding:16px 0;border-top:1px solid var(--line)}
+#photographs .note{margin-top:20px}
+#gallery img[src^="photographs/"]{object-fit:contain;transform:none}
+@media(max-width:850px){.prints{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.prints{grid-template-columns:1fr}}
+#jumpBox{margin:0;position:fixed;z-index:1000;left:0;top:30%;font:600 14px/1.3 Arial}
+#jumpBox summary{list-style:none;cursor:pointer;background:#002D56;color:#fff;padding:14px 13px;writing-mode:vertical-rl;border-radius:0 6px 6px 0}
+#jumpBox summary::-webkit-details-marker{display:none}
+#jumpBox[open]{top:0;bottom:0;background:#faf7f1;color:#181615;box-shadow:0 0 48px #0005;overflow:auto;width:min(320px,88vw);padding:22px}
+#jumpBox[open] summary{writing-mode:horizontal-tb;border-radius:0}
+#jumpBox[open] summary:after{content:"×";float:right;font-size:20px}
+#jumpBox a{display:block;text-decoration:none;padding:13px 0;border-bottom:1px solid #ded5ca}
+#jumpBox a:hover,#jumpBox a:focus{color:#002D56;text-decoration:underline}
+@media(max-width:900px){#jumpBox:not([open]){left:auto;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}#jumpBox summary{writing-mode:horizontal-tb;border-radius:5px;box-shadow:0 2px 9px #0003}}
 
-meta.then(m=>{
- $("#lede").textContent=`${m.total.toLocaleString()} listings from ${m.years.length} city directories, with ${m.blocks.toLocaleString()} street blocks on the map.`;
- $("#yr").insertAdjacentHTML("beforeend",m.years.map(y=>`<option>${y}</option>`).join(""));
- const max=Math.max(...Object.values(m.counts));
- $("#bars").innerHTML=m.years.map(y=>`<a href="map.html?year=${y}" style="height:${100*m.counts[y]/max}%" title="${y}: ${m.counts[y].toLocaleString()} listings" aria-label="${y}: ${m.counts[y]} listings"></a>`).join("");
- $("#barnote").insertAdjacentHTML("afterbegin",`${m.years[0]} to ${m.years.at(-1)}. `);
- if(q.get("name")){$("#name").value=q.get("name");search()}
-});
-const cards=[["Second Ward High School","institutions.html#second-ward-high-school","Brooklyn's high school in the listings"],["West End atlas","atlas.html","Beatties Ford Road, Biddleville to University Park"],["Second Street","streets.html?s=2nd","Walk Second Ward house by house"],["McDowell Street","streets.html?s=mcdowell","A street through the old wards"],["Churches","institutions.html?t=Churches","Congregations and their addresses"],["The Green Book","greenbook.html","Where travelers could eat and sleep"],["The Black press","newspaper.html","The Messenger, Star of Zion and Post"],["Then and now","then-now.html","Urban renewal, markers and maps"]];
-$("#cards").innerHTML=cards.map(([t,h,d])=>`<a class="card" href="${h}"><h3>${t}</h3><span class="small">${d}</span></a>`).join("");
-async function search(){
- const name=$("#name").value.trim().toLowerCase(), extra=$("#extra").value.trim().toLowerCase(), yr=$("#yr").value, m=await meta;
- if(name.length<2&&extra.length<3){$("#out").textContent="Type at least two letters of a name, or three of a job or street.";return}
- $("#out").textContent="Searching…";
- const keys=name?[/[a-z]/.test(name[0])?name[0]:"0"]:"abcdefghijklmnopqrstuvwxyz0".split("");
- const hits=[];let n=0;
- for(const k of keys){const d=await get(`search/${k}.json`).catch(()=>[]);
-  for(const r of d){if(name&&!r[0].toLowerCase().startsWith(name))continue;if(yr&&r[3]!=yr)continue;if(extra&&!(r[1]+" "+r[2]+" "+r[0]).toLowerCase().includes(extra))continue;n++;if(hits.length<400)hits.push(r)}}
- $("#out").innerHTML=`<p class="small">${n.toLocaleString()} listings${n>400?", first 400 shown":""}</p>`+(n?table(["Name","Work or note","Address","Directory"],hits.map(r=>[esc(r[0]),esc(r[1]),esc(r[2]),source(m,r[3],r[4])])):"");
-}
-$("#f").onsubmit=e=>{e.preventDefault();search()};
-if(q.get("text")){$("#extra").value=q.get("text");search()}
+header{border-top:4px solid #FFB81C}header .btn,.dark .lookup button,#years [aria-pressed=true],.actions .btn{background:#FFB81C;color:#001a33}
+nav[aria-label=Main]{border-bottom:0}.brand i,.searchlink{color:#002D56}#jumpBox summary{background:#002D56;border-right:3px solid #FFB81C}
+#map{height:60vh;min-height:320px}</style></head><body>
+<details id="jumpBox"><summary>☰ Explore</summary><a href="#gallery">Back to the gallery</a><a href="#archive">Search the archive</a><a href="#stories">Neighborhood stories</a><a href="#photographs">Working photographs</a><a href="#districts">Neighborhoods and years</a><a href="#compare">Then and now</a><a href="#collection">Research room</a><a href="map.html">Interactive map ↗</a><a href="institutions.html">Institution files ↗</a><a href="renewal.html">Urban renewal ↗</a></details>
+<a class="skip" href="#archive">Skip to archive search</a>
+<nav aria-label="Main"><a href="index.html" class="brand">Black <i>Charlotte</i></a><a href="#stories">Stories</a><a href="neighborhoods.html">Neighborhoods</a><a href="#photographs">Photographs</a><a href="#timeline">Timeline</a><a href="then-now.html">Then &amp; now</a><a href="#collection">Collection</a><a class="searchlink" href="#archive">Search</a></nav>
+<header><div><div><div class="eyebrow">North Carolina &nbsp; / &nbsp; 1925–1945</div>
+<h1>Black <i>Charlotte</i></h1>
+<p>A library kept its doors at 401 South Brevard. A hospital stood on West Hill. Explore Black Charlotte, street by street.</p>
+<div class="actions"><a class="btn" href="#stories">Start the exhibition &nbsp; ↓</a><a class="small" href="map.html">Explore the map ↗</a></div></div>
+<figure aria-label="Charlotte photographs by John Vachon" id="gallery"><div class="plate"><img src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15800/8d15804v.jpg" alt="A man in a hat looks up, photographed against the sky." data-cap="A truck driver · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849582/'&gt;Library of Congress&lt;/a&gt;"><img hidden loading=lazy src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15794v.jpg" alt="A worker in a knit cap stands at the freight platform." data-cap="On the loading platform · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849573/'&gt;Library of Congress&lt;/a&gt;"><img hidden loading=lazy src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15739v.jpg" alt="A worker sits on freight, gloves in hand." data-cap="Platform worker · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849518/'&gt;Library of Congress&lt;/a&gt;"><img hidden loading=lazy src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15707v.jpg" alt="A driver sits on the running board of a truck." data-cap="The yard jockey · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849486/'&gt;Library of Congress&lt;/a&gt;"><img hidden loading=lazy src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15738v.jpg" alt="Four workers stand with hand trucks on the platform." data-cap="Hand trucks in a row · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849517/'&gt;Library of Congress&lt;/a&gt;"><img hidden loading=lazy src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15703v.jpg" alt="A worker rolls a tire across the yard." data-cap="Loading tires · Charlotte, 1943&lt;br&gt;John Vachon / &lt;a href='https://www.loc.gov/item/2017849482/'&gt;Library of Congress&lt;/a&gt;"></div>
+<div class="controls"><figcaption aria-live="polite"></figcaption><span id="page"></span><button aria-label="Previous photograph">←</button><button aria-label="Next photograph">→</button></div></figure></div></header>
+<main>
+<section class="wrap" id="archive" aria-label="Archive search"><form id="find"><label class="eyebrow" for="query">Search the archive</label>
+<div class="bar"><input id="query" type="search" placeholder="A person, address or institution" required>
+<select id="type" aria-label="Collection"><option value="">All collections</option><option>Neighborhoods</option><option>People</option><option>Institutions</option><option>Addresses</option><option value="Press">Black press</option></select><button class="btn">Search →</button></div></form>
+<div class="small row examples">Try <button>Brevard</button><button>Good Samaritan</button><button>Friendship Baptist</button><button>Wyche</button><button>Second Ward</button></div>
+<p class="note">This AI-assisted draft awaits historical review. Check names and figures against the originals.</p>
+<p class="small" id="status" aria-live="polite"></p><div id="hits"></div><button class="more" hidden>Show more results</button></section>
+<section id="stories" class="wrap"><div class="eyebrow">01 &nbsp; / &nbsp; Neighborhood stories</div><h2>Along Brevard Street</h2>
+<div class="split"><figure><img src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15738v.jpg" loading="lazy" alt="Workers with hand trucks on a freight platform."><figcaption>Charlotte freight workers, 1943. John Vachon, <a href="https://www.loc.gov/item/2017849517/">Library of Congress</a>. Not a view of Brevard Street.</figcaption></figure><div><article><div class="tag">401 South Brevard &nbsp; / &nbsp; 1925–1940</div><h3>A library behind a street number</h3><p>A Carnegie “Colored Branch” in 1925, the Charlotte Colored Library in 1930, the Brevard Street Branch in 1940: three names at one address.</p><a href="streets.html?s=brevard">Walk Brevard Street →</a></article><article><div class="tag">221 South Brevard &nbsp; / &nbsp; 1922–1945</div><h3>An office building of their own</h3><p>The Mecklenburg Investment Company building, put up in 1922, gathered doctors, dentists and businesses under one roof.</p><a href="institutions.html#mecklenburg-investment-company">Open the building’s file →</a></article></div></div>
+<div class="split"><article><div class="tag">South Brevard at First &nbsp; / &nbsp; 1925–1945</div><h3>Friendship Baptist</h3><p>The 1925 directory places Friendship Baptist Church at South Brevard and First, with the Rev. B. K. Mason as pastor. By 1945 the Rev. J. Lewis Powell held the pulpit.</p><a href="institutions.html#friendship-baptist-church">Follow the church’s listings →</a></article><article><div class="tag">East Brevard &nbsp; / &nbsp; 1925</div><h3>Two weeklies</h3><p>The 1925 directory lists the <i>Progressive Messenger</i>, described as a Negro weekly, and the <i>Star of Zion</i>, the A.M.E. Zion Church’s paper.</p><a href="newspaper.html">Read the Black press →</a></article></div></section>
+<section class="wrap" id="photographs"><div class="eyebrow">Photographic archive &nbsp; / &nbsp; 1943</div><h2>At work in wartime Charlotte</h2>
+<p>John Vachon photographed Charlotte’s trucking terminals for the Office of War Information. These frames show workers on the platforms and in the yard. The catalog names few of them. Select a photograph to see the full frame.</p>
+<div class="prints"><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15800/8d15804v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15800/8d15804v.jpg" alt="A man in a hat looks up, photographed against the sky."></a><figcaption><strong>A truck driver</strong>A man in a hat looks up, photographed against the sky.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849582/">Library of Congress ↗</a><br>Catalog title: Charlotte, North Carolina. Negro truck driver</small></figcaption></figure><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15794v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15794v.jpg" alt="A worker in a knit cap stands at the freight platform."></a><figcaption><strong>On the loading platform</strong>A worker in a knit cap stands at the freight platform.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849573/">Library of Congress ↗</a><br>Catalog title: Charlotte, North Carolina. Loading platform at the terminal of the Associated Transport Company</small></figcaption></figure><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15739v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15739v.jpg" alt="A worker sits on freight, gloves in hand."></a><figcaption><strong>Platform worker</strong>A worker sits on freight, gloves in hand.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849518/">Library of Congress ↗</a><br>Catalog title: Charlotte, North Carolina. Loading platform worker at the Associated Transport Company</small></figcaption></figure></div><details><summary>Three more photographs</summary><div class="prints"><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15707v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15707v.jpg" alt="A driver sits on the running board of a truck."></a><figcaption><strong>The yard jockey</strong>A driver sits on the running board of a truck.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849486/">Library of Congress ↗</a><br>Catalog title: Charlotte, North Carolina. &quot;Yard jockey&quot; a truck driver for the Associated Transport Company who moves trucks about the terminal and backs them up to the loading platform</small></figcaption></figure><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15738v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15738v.jpg" alt="Four workers stand with hand trucks on the platform."></a><figcaption><strong>Hand trucks in a row</strong>Four workers stand with hand trucks on the platform.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849517/">Library of Congress ↗</a><br>Catalog title: Charlotte, North Carolina. Loading platform of the Associated Transport Company</small></figcaption></figure><figure><a href="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15703v.jpg"><img loading="lazy" src="https://tile.loc.gov/storage-services/service/pnp/fsa/8d15000/8d15700/8d15703v.jpg" alt="A worker rolls a tire across the yard."></a><figcaption><strong>Loading tires</strong>A worker rolls a tire across the yard.<small>John Vachon · 1943 · <a href="https://www.loc.gov/item/2017849482/">Library of Congress ↗</a><br>Catalog title: Related to: loading tires onto a truck at the terminal of the Associated Transport Company</small></figcaption></figure></div></details>
+<p class="note">Farm Security Administration / Office of War Information Collection, Library of Congress, which lists no known restrictions. Catalog records use historical language.</p></section>
+<section class="wrap"><div class="eyebrow">Census atlas &nbsp; · &nbsp; 1970</div><h2>Charlotte by the census</h2><p>The 1970 census counted 72,972 Black residents in Charlotte, 30.3% of the city.</p><p><a href="census.html">Explore the census and historical maps →</a></p></section>
+<section class="wrap"><div class="eyebrow">Across Charlotte &nbsp; / &nbsp; six neighborhoods</div><h2>Beyond Brevard Street</h2><div class="links"><a href="neighborhoods.html#brooklyn"><div class="tag">Brooklyn / Second Ward ↗</div><h3>A library on Brevard Street</h3></a><a href="neighborhoods.html#second-ward-school"><div class="tag">Second Ward School ↗</div><h3>Teachers close to school</h3></a><a href="neighborhoods.html#third-ward"><div class="tag">Third Ward ↗</div><h3>A hospital on West Hill Street</h3></a><a href="neighborhoods.html#biddleville"><div class="tag">Biddleville ↗</div><h3>A university and its village</h3></a><a href="neighborhoods.html#greenville"><div class="tag">Greenville ↗</div><h3>A tabernacle on McCall</h3></a><a href="neighborhoods.html#first-ward"><div class="tag">First Ward ↗</div><h3>Little Rock and its pastor</h3></a></div><p class="index"><a href="neighborhoods.html">Browse all neighborhood histories →</a></p></section>
+<div class="dark" id="timeline"><div class="wrap"><div class="eyebrow">02 &nbsp; / &nbsp; Six city directories</div><h2>Charlotte through the years</h2>
+<div id="years"><button data-y="1925" aria-pressed="false">1925</button><button data-y="1930" aria-pressed="false">1930</button><button data-y="1932" aria-pressed="false">1932</button><button data-y="1939" aria-pressed="false">1939</button><button data-y="1940" aria-pressed="true">1940</button><button data-y="1945" aria-pressed="false">1945</button></div><div id="edition" aria-live="polite"></div>
+<form class="lookup" id="districts" action="map.html"><label>Neighborhood<select name="hood"><option value="">All Charlotte</option><option value="35.2215,-80.844">Brooklyn / Second Ward</option><option value="35.2195,-80.8395">Second Ward School</option><option value="35.2262,-80.851">Third Ward</option><option value="35.244,-80.856">Biddleville</option><option value="35.2425,-80.842">Greenville</option><option value="35.23,-80.836">First Ward</option></select></label><label class="edition">Directory<select name="year"><option>1925</option><option>1930</option><option>1932</option><option>1939</option><option selected>1940</option><option>1945</option></select></label><button>Open map →</button></form>
+<p class="note">Counts are listings the directory marked. Coverage and scan quality change between editions, so a change in the count is not a change in population.</p></div></div>
+<section class="wrap" id="compare"><div class="eyebrow">03 &nbsp; / &nbsp; Then &amp; now</div><h2>What happened to Brooklyn?</h2>
+<div class="split"><div><p>Urban renewal cleared Brooklyn, the Black neighborhood of Second Ward, in the 1960s and 1970s, and new roads cut through it. Slide the 1967 map over today’s streets and look southeast of the center of town.</p><p><a href="then-now.html">Open the full then-and-now map →</a><br><a href="renewal.html">Read one stretch of Brevard Street →</a></p></div>
+<div><div id="map"></div><label class="small">1967 map strength <input id="slider" type="range" min="0" max="100" value="70"></label><p class="note">USGS Charlotte East quadrangle, 1967, placed by its corner coordinates; expect offsets of some tens of meters.</p></div></div></section>
+<section class="wrap" id="collection"><div class="eyebrow">04 &nbsp; / &nbsp; Research room</div><h2>Explore the collection</h2><div class="links"><a href="map.html"><h3>Block map ↗</h3><p class="small">Street blocks, edition by edition.</p></a><a href="streets.html"><h3>Street walks ↗</h3><p class="small">Listings in house-number order.</p></a><a href="institutions.html"><h3>Institution files ↗</h3><p class="small">Churches, schools and businesses across directories.</p></a><a href="threads.html"><h3>Historical threads ↗</h3><p class="small">Four histories that connect the files.</p></a><a href="renewal.html"><h3>Before urban renewal ↗</h3><p class="small">One stretch of South Brevard Street, edition by edition.</p></a><a href="atlas.html"><h3>West End atlas ↗</h3><p class="small">Beatties Ford Road from Biddleville to University Park.</p></a><a href="voices.html"><h3>Voices of Brooklyn ↗</h3><p class="small">Oral histories at UNC Charlotte.</p></a><a href="greenbook.html"><h3>The Green Book ↗</h3><p class="small">Where travelers could eat and sleep.</p></a><a href="newspaper.html"><h3>The Black press ↗</h3><p class="small">Messenger, Star of Zion and Post highlights.</p></a><a href="census.html"><h3>1970 census and maps ↗</h3><p class="small">Population and USGS sheets.</p></a><a href="notebook.html"><h3>Research notebook ↗</h3><p class="small">Save notes in this browser and export them.</p></a><a href="about.html"><h3>Sources and limits ↗</h3><p class="small">What was read, and what can go wrong.</p></a></div></section>
+<section class="wrap"><details><summary>Sources, limitations and data downloads</summary><div class="cols"><div><h2>What this covers</h2><p>53,944 listings from Charlotte city directories for 1925, 1930, 1932, 1939, 1940 and 1945, 466 mapped street blocks and 75 institution files.</p><h2>Why Brooklyn has blank spaces</h2><p>Streets were renamed, renumbered or removed. A listing that today’s address lookup cannot place is left off the map but stays in search and street walks.</p></div><div><h2>About the sources &amp; gaps</h2><p>Built with AI and not checked by a historian. The scans run columns together, so a race mark can attach to the wrong name. <a href="about.html">Read the full limits.</a></p><h2>Take the data</h2><p><a href="data/institutions.json" download>Institution files (JSON)</a><br><a href="data/blocks.json" download>Mapped blocks (JSON)</a><br><a href="data/year/1925.json" download>1925</a> · <a href="data/year/1930.json" download>1930</a> · <a href="data/year/1932.json" download>1932</a> · <a href="data/year/1939.json" download>1939</a> · <a href="data/year/1940.json" download>1940</a> · <a href="data/year/1945.json" download>1945</a></p></div></div></details></section>
+</main>
+<footer><div><div class="eyebrow">Black Charlotte</div><p>Colors follow Johnson C. Smith University’s navy and gold. Not affiliated with the university.</p><div class="row small"><a href="updates.html">Project updates</a><a href="about.html">Sources &amp; limits</a><a href="https://brobin09.github.io/black-durham/">Black Durham ↗</a></div></div></footer>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="overlay.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+(()=>{const box=$('#jumpBox');document.addEventListener('click',e=>{if(!box.contains(e.target)||e.target.closest('a'))box.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')box.open=false})})();
+const im=$$('#gallery img'),btn=$$('#gallery button');let at=0;
+function show(n){at=(n+im.length)%im.length;im.forEach((x,i)=>x.hidden=i!==at);$('#gallery figcaption').innerHTML=im[at].dataset.cap;$('#page').textContent=String(at+1).padStart(2,'0')+' / '+im.length}
+btn[0].onclick=()=>show(at-1);btn[1].onclick=()=>show(at+1);show(0);
+const counts={"1925": 6784, "1932": 10631, "1939": 10539, "1940": 13259, "1945": 12185, "1930": 546},notes={"1925": "The asterisk marks Black residents. Good Samaritan, Friendship Baptist and the Brevard Street library are all in print.", "1930": "Business directory and front lists only: churches, lodges and firms, not households.", "1932": "The mark becomes \u201c(c)\u201d. Read it with care: the scan\u2019s columns run together.", "1939": "On the eve of the Second World War.", "1940": "The fullest set of listings here.", "1945": "The last directory loaded. Urban renewal is still ahead."};
+function edition(y){$$('#years button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==y));$('#edition').innerHTML=`<p>${notes[y]}</p><p class="small">${counts[y].toLocaleString()} marked listings · <a href="map.html?year=${y}">Visit this edition →</a></p>`}
+$$('#years button').forEach(b=>b.onclick=()=>{edition(+b.dataset.y);$('#districts [name=year]').value=b.dataset.y});edition(1940);
+charlotteOverlay('map','#slider',[35.2215,-80.8445],15);
+let found=[],shown=0,index,people={};
+async function search(){const q=$('#query').value.trim().toLowerCase(),t=$('#type').value;if(q.length<2)return;$('#status').textContent='Searching…';
+ index=index||await (await fetch('data/find.json')).json();found=[];const words=q.split(/\s+/),match=s=>words.every(w=>s.toLowerCase().includes(w));
+ for(const [k,v] of Object.entries(index))if(!t||t===k)for(const r of v)if(match(r[0]+' '+r[1]))found.push([k,...r]);
+ if(!t||t==='People'){const keys=(t==='People'&&/^[a-z]/.test(q))?[q[0]]:'abcdefghijklmnopqrstuvwxyz0'.split('');
+  for(const k of keys){people[k]=people[k]||await (await fetch(`data/search/${k}.json`)).json().catch(()=>[]);for(const r of people[k])if(match(r[0]+' '+r[1]+' '+r[2]))found.push(['People',r[0],`${r[3]} · ${r[1]} ${r[2]} · PDF page ${r[4]}`,meta[r[3]]?meta[r[3]]+'#page='+r[4]:'about.html'])}}
+ shown=0;$('#hits').innerHTML='';$('#status').textContent=`${found.length.toLocaleString()} results`;more()}
+function more(){$('#hits').insertAdjacentHTML('beforeend',found.slice(shown,shown+=20).map(r=>`<a href="${r[3]}"><span class="tag">${r[0]==='Press'?'Black press':r[0]}</span><strong>${esc(r[1])}</strong><span class="small">${esc(r[2])}</span></a>`).join(''));$('.more').hidden=shown>=found.length}
+const meta={"1925": "https://lib.digitalnc.org/record/25446/files/dirmeck_024074_000001.pdf", "1932": "https://lib.digitalnc.org/record/25429/files/dirmeck_008348_000001.pdf", "1939": "https://lib.digitalnc.org/record/25455/files/dirmeck_030765_000001.pdf", "1940": "https://lib.digitalnc.org/record/25459/files/dirmeck_034697_000001.pdf", "1945": "https://lib.digitalnc.org/record/25456/files/dirmeck_031832_000001.pdf"};
+$('#find').onsubmit=e=>{e.preventDefault();search()};$('.more').onclick=more;$$('.examples button').forEach(b=>b.onclick=()=>{$('#query').value=b.textContent;$('#type').value='';search()});
+const p=new URLSearchParams(location.search);if(p.get('q')||p.get('name')){$('#query').value=p.get('q')||p.get('name');search()}
 </script></body></html>
